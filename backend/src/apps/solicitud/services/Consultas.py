@@ -10,6 +10,15 @@ from ..models import Solicitud, SolicitudComentario
 from .Acceso import filtrar_solicitudes_visibles
 
 
+def consultar_solicitudes(persona):
+    """Antecedentes no rechazados de una persona, sin filtrar por equipo."""
+    if persona is None:
+        return Solicitud.objects.none()
+    return Solicitud.objects.filter(
+        adolescentes__persona=persona, rechazado=False,
+    ).select_related("equipo", "motivo").distinct()
+
+
 def obtener_solicitudes(queryset: QuerySet[Solicitud], usuario, accion: str, *, desde=None, hasta=None) -> QuerySet[Solicitud]:
     queryset = filtrar_solicitudes_visibles(queryset, usuario, accion)
     queryset = queryset.annotate(

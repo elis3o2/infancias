@@ -36,25 +36,19 @@ reemplazar las variables existentes. No guardar una clave real en el ejemplo.
 API_RNP=https://192.168.64.50:8533/v1/consulta
 IDENTIDAD_API_KEY=
 API_RNP_CA_PATH=certs/app1-identidad.crt
-IDENTIDAD_HTTP_METHOD=POST
-IDENTIDAD_USE_PROXY=False
-IDENTIDAD_RATE_LIMIT_FILE=var/identidad-limites.json
 ```
 
 La clave se guarda en `IDENTIDAD_API_KEY`, no en el código. Colocar el `.crt` en
 `backend/certs/app1-identidad.crt`, o cambiar `API_RNP_CA_PATH` por su ruta real.
-Las variables anteriores `IDENTIDAD_API_URL` y `IDENTIDAD_CA_CERT` siguen funcionando
-cuando no están definidas `API_RNP` y `API_RNP_CA_PATH`, respectivamente.
-Las rutas relativas se resuelven desde `backend/`, no desde el directorio de la
-terminal. El usuario del servicio debe poder leer el certificado y escribir en
-la carpeta del archivo de límites. No se incluye ningún certificado ficticio.
+La URL y el certificado se leen directamente de `API_RNP` y `API_RNP_CA_PATH`.
+Ambas variables son obligatorias; no hay variables alternativas ni URL predeterminada.
+Los errores de URL o certificado se informan al intentar la conexión.
+La ruta se usa tal como está en el `.env`. Si es relativa, se resuelve desde el
+directorio de ejecución. El usuario del servicio debe poder leer el certificado.
+No se incluye ningún certificado ficticio.
 
-El cliente de referencia usa POST con cuerpo JSON; es el método predeterminado.
-La opción `IDENTIDAD_HTTP_METHOD=GET` se conserva para una configuración explícita.
-En ambos casos se envía el mismo cuerpo JSON; si GET requiere parámetros en la URL,
-se necesita ese contrato antes de adaptarlo. No se prueban distintos métodos ni se
-reintenta automáticamente. La conexión es directa por defecto; el uso del proxy
-del entorno solo se activa explícitamente con `IDENTIDAD_USE_PROXY=True`.
+La consulta siempre usa POST con cuerpo JSON y la clave en la cabecera `X-API-Key`.
+La conexión es directa, sin proxies del entorno ni reintentos automáticos.
 
 Se verifica TLS con el CA indicado, incluido el nombre/IP del servidor. Un error de
 certificado requiere corregir el certificado o el nombre del servidor: nunca usar
@@ -111,9 +105,9 @@ automáticamente por recibir la respuesta.
 
 La consulta de integrantes usa **GET `API_HCF?hcf=<HC familiar>`**, sin proxy,
 con la cabecera `HCF_PPVV_API_KEY`. `API_HCF` debe apuntar a `/hcf`; por ejemplo,
-`http://192.168.64.41:4020/hcf`. Puede estar configurada con o sin `?hcf=`.
-Se eliminan los parámetros `hcf` y el antiguo `hci` de la URL configurada antes
-de enviar un único `hcf` con el número consultado. La respuesta conserva el
+`http://192.168.64.41:4020/hcf`, sin parámetros de consulta.
+La URL se usa directamente y el número se envía siempre en el parámetro `hcf`.
+La URL y la clave son obligatorias en el `.env`. La respuesta conserva el
 contrato `HCFResponse` (`hcf` y `resultados`).
 El proveedor puede devolver `hcf` como texto decimal (por ejemplo, `"3656"`);
 el servicio lo normaliza a entero para conservar el contrato del frontend.
@@ -170,20 +164,31 @@ pierden; no se guardan datos de personas en archivos ni en almacenamiento del
 navegador. **Actualizar datos**, una vez completada la búsqueda, comienza una
 consulta nueva y requiere volver a confirmar las identidades.
 
-Todos los procesos usan el mismo archivo persistente y un bloqueo de archivo en
-Linux. No se agregan tablas ni archivos `.db`. El estado contiene solo marcas de
-tiempo; no DNI, claves ni respuestas. Reiniciar Gunicorn conserva la cuota. No
-borrar el estado para resolver un límite, ni guardar este archivo en estáticos.
-Los archivos anteriores se respetan aunque superen los nuevos límites: se espera
-hasta que expiren suficientes consultas para volver a estar dentro de la cuota.
-Los archivos de estado y certificados quedan fuera de Git.
+El modelo `LimiteRenaper`, en `api_externa/models.py`, guarda el estado en la tabla
+`limite_renaper` de la base de datos. Se registra el consumo antes de enviar la
+consulta HTTP y se guarda la pausa al finalizar, también cuando hay un error.
+El registro contiene tiempos y una revisión para coordinar las reservas, sin DNI,
+claves ni respuestas. Reiniciar Gunicorn conserva el consumo.
 
-El control cubre **este servidor y este archivo compartido**. Si la misma clave
-se usa desde la terminal, otros servidores o aplicaciones, hace falta coordinar
-ese consumo con este contador (las consultas directas no quedan registradas aquí).
-Para varias instancias de la aplicación hace falta un contador compartido
-entre ellas antes de habilitar ese uso; no copiar el archivo como si fuera una
-cuota nueva. Si el estado es inválido o no puede guardarse, no se consulta la API.
+Cada reserva se toma con una actualización atómica de la revisión: dos procesos
+no pueden reservar el mismo estado. La reserva de una consulta en curso vence a
+los 120 segundos para recuperarse si el proceso termina abruptamente; su consumo
+se conserva y una respuesta tardía no sobrescribe la reserva siguiente.
+No se mantiene una transacción abierta durante la conexión HTTP.
+
+Los procesos e instancias que usan esta misma base comparten la cuota. Las llamadas
+hechas desde otras aplicaciones o la terminal no se registran aquí. Si la base no permite guardar el consumo, no se consulta la API.
+Ya no se utiliza `IDENTIDAD_RATE_LIMIT_FILE` ni se leen archivos de límites.
+
+Antes de iniciar los procesos con esta versión, crear la tabla con la migración:
+
+```bash
+python manage.py migrate src 0002_limite_renaper
+```
+
+El contador nuevo comienza vacío. Si había consumo en el archivo anterior,
+esperar a que termine su ventana de 24 horas antes de habilitar las consultas
+con el contador nuevo, para no reiniciar un cupo todavía vigente.
 
 Al subir los cambios al servidor y completar la configuración, reiniciar
 `gunicorn-infancias.service`. Para la búsqueda progresiva también hay que volver

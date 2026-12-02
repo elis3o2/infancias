@@ -6,7 +6,6 @@ from src.apps.persona.serializers import (
     VINCULOS_ENTRE_ADOLESCENTES, VINCULOS_FAMILIARES,
     AdolescenteCreateSerializer,
     AdolescenteReadSerializer,
-    AdolescenteValReadSerializer,
     AdolescenteValidateSerializer,
     FamiliarSerializer,
     PersonaSerializer,
@@ -204,7 +203,7 @@ class SolicitudReadSerializer(serializers.ModelSerializer):
 class SolicitudValReadSerializer(SolicitudReadSerializer):
     """Detalle de solicitudes procesadas con su historial de comentarios."""
 
-    adolescentes = AdolescenteValReadSerializer(many=True, read_only=True)
+    adolescentes = AdolescenteReadSerializer(many=True, read_only=True)
     puede_agregar_personas = serializers.SerializerMethodField()
     puede_agregar_familiares = serializers.SerializerMethodField()
 

@@ -9,8 +9,8 @@ type Props = {
 }
 
 export const DatoItem = ({ icon, label, valor }:Props) => (
-  <ListItem disableGutters sx={{ py: 0.75, px: 0 }}>
-    <ListItemIcon sx={{ minWidth: 36, color: "text.secondary" }}>{icon}</ListItemIcon>
+  <ListItem disableGutters sx={{ py: 0.25, px: 0, minWidth: 0 }}>
+    <ListItemIcon sx={{ minWidth: 28, color: "text.secondary" }}>{icon}</ListItemIcon>
     <ListItemText
       primary={
         <Typography variant="caption" color="text.secondary">

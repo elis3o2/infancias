@@ -1,6 +1,6 @@
-import type { SxProps, Theme } from '@mui/material';
-import type { ReactNode } from 'react';
-import { TitledCard } from './TitleCard';
+import type { SxProps, Theme } from '@mui/material'
+import type { ReactNode } from 'react'
+import { TitledCard } from "./TitleCard"
 
 interface ConditionalCardProps {
   titulo: string;

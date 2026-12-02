@@ -1,5 +1,5 @@
-import type { Domicilio, DomicilioFormData, DomicilioInput, Institucion, ReferenciaInstitucionInput } from "../domicilio/types"
-import type { DatosSalud } from "./salud"
+import type { Domicilio, DomicilioFormData, DomicilioInput, Institucion, ReferenciaInstitucionInput } from "@/features/domicilio"
+import type { DatosSaludPersona } from "./Salud"
 
 
 /******************************************
@@ -21,7 +21,7 @@ export type Adolescente = {
 export type AdolescenteCrud = {
     id: number,
     dni: string,
-    sexo: "M" | "F",
+    sexo: "M" | "F" | "X",
     nombre: string,
     apellido: string,
     domicilio: Domicilio,
@@ -31,7 +31,7 @@ export type AdolescenteCrud = {
 
 export type AdolescenteCreate = {
     dni: string,
-    sexo: "M" | "F" | "",
+    sexo: "M" | "F" | "X" | "",
     nombre: string,
     apellido: string,
     domicilio: DomicilioFormData | null,
@@ -41,7 +41,7 @@ export type AdolescenteCreate = {
 
 export type AdolescenteInput = {
     dni: string,
-    sexo: "M" | "F",
+    sexo: "M" | "F" | "X",
     nombre: string,
     apellido: string,
     domicilio: DomicilioInput,
@@ -55,7 +55,7 @@ export type AdolescenteInput = {
 export type AdolescenteValidado = {
     id: number,
     dni: string,
-    sexo: "M" | "F",
+    sexo: "M" | "F" | "X",
     nombre: string,
     apellido: string,
     fecha_nacimiento: string
@@ -92,7 +92,7 @@ export type Familiar = {
     adolescente?: number | null
     nombre: string
     apellido: string
-    sexo: "M" | "F" | null
+    sexo: "M" | "F" | "X" | null
     vinculo: Vinculo | null
     telefono: string | null 
     dni: string | null 
@@ -103,7 +103,7 @@ export type Familiar = {
 export type FamiliarCreate = {
     nombre: string
     apellido: string
-    sexo: "M" | "F" | ""
+    sexo: "M" | "F" | "X" | ""
     vinculo: Vinculo | null
     telefono: string | null 
     dni: string
@@ -114,7 +114,7 @@ export type FamiliarCreate = {
 export type FamiliarInput = {
     nombre: string
     apellido: string
-    sexo: "M" | "F" | null
+    sexo: "M" | "F" | "X" | null
     id_vinculo: number
     telefono: string | null 
     dni: string
@@ -125,10 +125,7 @@ export type FamiliarInput = {
  *          OTROS
  ******************************************/
 
-export type Equipo = {
-    id: number
-    nombre: string
-}
+
 
 
 export type Vinculo = {
@@ -157,13 +154,13 @@ export type LegajoDetalle = {
  *          PERSONA
  ******************************************/
 
-export type Persona = DatosSalud & {
+export type Persona = DatosSaludPersona & {
     id: number
     nombre: string,
     apellido: string,
     dni: string
     fecha_nacimiento: string
-    sexo: "M" | "F"
+    sexo: "M" | "F" | "X"
     hcf: number | null
     telefono?: string | null
     domicilio?: Domicilio | null
@@ -176,7 +173,7 @@ export type PersonaInput = {
     apellido: string,
     dni: string
     fecha_nacimiento: string
-    sexo: "M" | "F"
+    sexo: "M" | "F" | "X"
     telefono: string | null 
     domicilio: DomicilioFormData | null
     id_vinculo: number | null 
@@ -184,12 +181,12 @@ export type PersonaInput = {
 }
 
 
-export type PersonaCreate = DatosSalud & {
+export type PersonaCreate = DatosSaludPersona & {
     nombre: string,
     apellido: string,
     dni: string
     fecha_nacimiento: string
-    sexo: "M" | "F" 
+    sexo: "M" | "F" | "X" 
     telefono: string | null 
     domicilio: DomicilioFormData | null
     vinculo: Vinculo | null

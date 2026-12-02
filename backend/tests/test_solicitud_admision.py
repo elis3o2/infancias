@@ -116,7 +116,7 @@ class SolicitudAdmisionTests(TestCase):
 
     def test_lista_y_reporte_muestran_legajos_automaticos_o_manuales_sin_modificarlos(self):
         from src.apps.solicitud.serializers import SolicitudReporteSerializer
-        from src.apps.persona.services.Consulta import _serializar_persona_consulta
+        from src.apps.persona.serializers import PersonaConsultaSerializer
 
         for numero in (None, 900):
             self.legajo.id_insert = numero
@@ -138,7 +138,7 @@ class SolicitudAdmisionTests(TestCase):
                 self.assertEqual(detalle.status_code, 200, detalle.data)
                 self.assertEqual(detalle.data["adolescentes"][0]["persona"]["legajo"]["id"], self.legajo.pk)
                 self.assertEqual(SolicitudReporteSerializer(self.solicitud).data["legajos"], [registro])
-                consulta = _serializar_persona_consulta(Persona.objects.select_related("legajo__carpeta").get(pk=self.persona.pk))
+                consulta = PersonaConsultaSerializer(Persona.objects.select_related("legajo__carpeta").get(pk=self.persona.pk)).data
                 self.assertEqual(consulta["legajo"], registro["legajo"])
                 self.assertEqual(consulta["carpeta"], registro["carpeta"])
                 self.assertEqual(self._cantidades(), antes)

@@ -194,15 +194,6 @@ class IdentidadLimiteExcedido(ServicioExternoError):
         self.remoto = remoto
 
 
-@dataclass(frozen=True, slots=True)
-class ConfiguracionIdentidad:
-    url: str
-    clave: str
-    certificado: Path
-    metodo: Literal["GET", "POST"]
-    usar_proxy: bool
-    archivo_limites: Path
-
 
 @dataclass
 class EstadoLimites:

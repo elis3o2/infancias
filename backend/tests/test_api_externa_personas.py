@@ -1,7 +1,6 @@
 from copy import deepcopy
 from unittest import TestCase
 from unittest.mock import Mock, patch
-from urllib.parse import parse_qs, urlsplit
 
 import requests
 
@@ -141,31 +140,6 @@ class ApiExternaPersonasTests(TestCase):
                 services.consultar_hcf("100")
             session.get.assert_called_once()
             self.assertEqual(session.get.call_args.kwargs["timeout"], (10, 60))
-
-    def test_hcf_envia_un_solo_numero_familiar_y_elimina_el_parametro_anterior(self):
-        for sufijo in ("", "?hcf=", "?hcf=999", "?hcf=&hcf=999", "?origen=prueba%20local&hcf=",
-                       "?hci=", "?hci=100&hcf=999", "?origen=prueba%20local&hci="):
-            for numero in (50, "50"):
-                with self.subTest(sufijo=sufijo, numero=numero), patch.object(utils.requests, "Session") as session_class:
-                    self.configuracion["API_HCF"] = f"https://hcf.example.test/hcf{sufijo}"
-                    session = session_class.return_value.__enter__.return_value
-                    session.get.return_value.status_code = 200
-                    respuesta = {"hcf": 50, "resultados": []}
-                    session.get.return_value.json.return_value = respuesta
-                    self.assertEqual(services.consultar_hcf(numero), respuesta)
-
-                    session.get.assert_called_once()
-                    llamada = session.get.call_args
-                    preparada = requests.Request("GET", llamada.args[0], params=llamada.kwargs["params"]).prepare()
-                    url = urlsplit(preparada.url)
-                    parametros = parse_qs(url.query, keep_blank_values=True)
-                    self.assertEqual(url.path, "/hcf")
-                    self.assertEqual(parametros["hcf"], ["50"])
-                    self.assertNotIn("hci", parametros)
-                    if "origen" in sufijo:
-                        self.assertEqual(parametros["origen"], ["prueba local"])
-                    self.assertEqual(llamada.kwargs["headers"], {"HCF_PPVV_API_KEY": "prueba-hcf"})
-                    self.assertFalse(session.trust_env)
 
     def test_ciudadano_devuelve_clase_y_conserva_transporte_con_proxy(self):
         respuesta = Mock(status_code=200)

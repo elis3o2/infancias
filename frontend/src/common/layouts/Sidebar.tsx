@@ -1,8 +1,8 @@
-import { Box, Divider, Drawer, IconButton, List, ListItemButton, ListItemText } from '@mui/material';
-import { Link, useLocation } from 'react-router-dom';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChartColumn, faChevronLeft, faFileMedical, faHouse, faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
-import { NAVBAR_HEIGHT, SIDEBAR_WIDTH } from './layoutConfig';
+import { Box, Divider, Drawer, IconButton, List, ListItemButton, ListItemText } from '@mui/material'
+import { Link, useLocation } from 'react-router-dom'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faChartColumn, faChevronLeft, faFileMedical, faHouse, faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
+import { NAVBAR_HEIGHT, SIDEBAR_WIDTH } from "./layoutConfig"
 
 type Props = { open: boolean; toggleSidebar: (open: boolean) => void; mobile?: boolean };
 

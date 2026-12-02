@@ -1,5 +1,5 @@
-import SolicitudListPage from "@/features/solicitud/components/Cargados/SolicitudListPage";
+import { SolicitudListPage } from "@/features/solicitud"
 
-export const SolicitudPage = () => {
-    return <SolicitudListPage/>;
+export default function SolicitudPage() {
+  return <SolicitudListPage />
 }

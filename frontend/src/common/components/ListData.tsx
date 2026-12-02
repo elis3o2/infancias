@@ -2,23 +2,23 @@ import { List, CardActions, Button } from "@mui/material"
 import BadgeIcon from "@mui/icons-material/Badge"
 import PersonIcon from "@mui/icons-material/Person"
 import CakeIcon from "@mui/icons-material/Cake"
-import SchoolIcon from "@mui/icons-material/School";
+import SchoolIcon from "@mui/icons-material/School"
 import WcIcon from "@mui/icons-material/Wc"
 import LocationIcon from "@mui/icons-material/LocationOn"
-import BusinessIcon from "@mui/icons-material/Business";
-import CategoryIcon from "@mui/icons-material/Category";
-import LocationOnIcon from "@mui/icons-material/LocationOn";
-import PhoneIcon from "@mui/icons-material/Phone";
-import EmailIcon from "@mui/icons-material/Email";
-import { DatoItem } from "@/common/components/DatoItem"
-import NotesIcon from "@mui/icons-material/Notes";
-import { formatFecha } from "../utils";
+import BusinessIcon from "@mui/icons-material/Business"
+import CategoryIcon from "@mui/icons-material/Category"
+import LocationOnIcon from "@mui/icons-material/LocationOn"
+import PhoneIcon from "@mui/icons-material/Phone"
+import EmailIcon from "@mui/icons-material/Email"
+import { DatoItem } from "./DatoItem"
+import NotesIcon from "@mui/icons-material/Notes"
+import { formatFecha } from "../utils"
 
 type Props = {
     nombre?: string
     apellido?: string
     dni?: string
-    sexo?: "M" | "F"
+    sexo?: "M" | "F" | "X"
     escolarizado?: boolean | null
     fecha_nacimiento?: string
     vinculo?: string
@@ -34,22 +34,21 @@ type Props = {
 }
 
 
-
 export const ListData = ({ nombre, apellido, dni, sexo, escolarizado, fecha_nacimiento, vinculo,
   domicilio, domicilio_observaciones, institucion_nombre, institucion_tipo, institucion_domicilio, telefono, correo, onEditar, texto}: Props) => {
 
-  const sexoLabel = sexo === "M" ? "Masculino" : (sexo ==="F" ? "Femenino" : "-")
+  const sexoLabel = sexo === "M" ? "Masculino" : (sexo ==="F" ? "Femenino" : (sexo === "X" ? "X" : "-"))
 
   return (<>
         <List
             sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" },
-            columnGap: { xs: 0, sm: 3 },
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))",
+            columnGap: 2,
             rowGap: 0,
             bgcolor: "action.hover",
             borderRadius: 2,
-            px: 2,
+            px: 1.5,
             py: 1,
             }}
         >

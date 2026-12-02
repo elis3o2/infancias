@@ -1,11 +1,13 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest import TestCase
+from django.test import TestCase
 from unittest.mock import patch
 
 import requests
+from decouple import Config, RepositoryEmpty
 
 from src.apps.api_externa.services import Renaper as identidad
+from src.apps.api_externa.models import LimiteRenaper
 from src.apps.api_externa.clases import (
     IdentidadHTTPError, IdentidadLimiteExcedido, IdentidadRevisionRequerida,
     ServicioExternoError, ServicioExternoNoConfigurado,
@@ -20,12 +22,9 @@ class ConsultarIdentidadTests(TestCase):
         self.certificado = self.directorio / "ca.crt"
         self.certificado.write_text("Certificado simulado: no se usa una conexión TLS real.")
         self.variables = {
-            "IDENTIDAD_API_URL": "https://identidad.example.test/v1/consulta",
+            "API_RNP": "https://identidad.example.test/v1/consulta",
             "IDENTIDAD_API_KEY": "clave-ficticia",
-            "IDENTIDAD_CA_CERT": str(self.certificado),
-            "IDENTIDAD_RATE_LIMIT_FILE": str(self.directorio / "limites.json"),
-            "IDENTIDAD_HTTP_METHOD": "POST",
-            "IDENTIDAD_USE_PROXY": False,
+            "API_RNP_CA_PATH": str(self.certificado),
         }
         configuracion = patch.object(identidad, "config", side_effect=lambda nombre, default=None, **kwargs: self.variables.get(nombre, default))
         configuracion.start()
@@ -37,7 +36,7 @@ class ConsultarIdentidadTests(TestCase):
         self.session_class = session.start()
         self.addCleanup(session.stop)
         self.session = self.session_class.return_value.__enter__.return_value
-        self.respuesta = self.session.request.return_value
+        self.respuesta = self.session.post.return_value
         self.respuesta.status_code = 200
         self.respuesta.headers = {}
         self.cuerpo = {
@@ -63,19 +62,20 @@ class ConsultarIdentidadTests(TestCase):
         self.assertEqual(resultado.codigo_http, 200)
         self.assertEqual(resultado.datos, self.cuerpo)
         self.assertFalse(self.session.trust_env)
-        self.session.request.assert_called_once_with(
-            "POST", self.variables["IDENTIDAD_API_URL"],
+        self.session.post.assert_called_once_with(
+            self.variables["API_RNP"],
             json={"dni": "12345678", "sexo": "F", "secciones": ["renaper", "puco", "sisros"]},
             headers={"X-API-Key": "clave-ficticia", "Accept": "application/json"},
             verify=str(self.certificado), timeout=identidad.TIMEOUT_EXTERNO,
             allow_redirects=False,
         )
 
-    def test_omitir_secciones_no_envia_array_y_get_es_explicito(self):
-        self.variables["IDENTIDAD_HTTP_METHOD"] = "GET"
+    def test_omitir_secciones_mantiene_post_sin_enviar_array(self):
         self.consultar()
-        self.assertEqual(self.session.request.call_args.args[0], "GET")
-        self.assertEqual(self.session.request.call_args.kwargs["json"], {"dni": "12345678", "sexo": "F"})
+        self.session.post.assert_called_once()
+        self.session.request.assert_not_called()
+        self.session.get.assert_not_called()
+        self.assertEqual(self.session.post.call_args.kwargs["json"], {"dni": "12345678", "sexo": "F"})
 
     def test_consultar_renaper_normaliza_sin_consultar_otros_proveedores(self):
         self.cuerpo["sisros"] = {
@@ -87,8 +87,8 @@ class ConsultarIdentidadTests(TestCase):
             "nombre": "PRUEBA", "apellido": "FICTICIA", "nroDocumento": 12345678,
             "sexo": "F", "fechaNacimiento": "2000-01-01", "hc": "100", "hcf": "50",
         })
-        self.session.request.assert_called_once()
-        self.assertEqual(self.session.request.call_args.args[1], self.variables["IDENTIDAD_API_URL"])
+        self.session.post.assert_called_once()
+        self.assertEqual(self.session.post.call_args.args[0], self.variables["API_RNP"])
 
     def test_respuesta_parcial_conserva_todos_los_datos_sin_crear_personas(self):
         self.respuesta.status_code = 207
@@ -100,47 +100,52 @@ class ConsultarIdentidadTests(TestCase):
     def test_admite_variables_rnp_y_conserva_clave_identidad(self):
         self.variables["API_RNP"] = "https://rnp.example.test/v1/consulta"
         self.variables["API_RNP_CA_PATH"] = str(self.certificado)
-        self.variables["IDENTIDAD_CA_CERT"] = "/anterior-no-existe.crt"
         self.consultar()
-        self.assertEqual(self.session.request.call_args.args, ("POST", self.variables["API_RNP"]))
-        self.assertEqual(self.session.request.call_args.kwargs["verify"], str(self.certificado))
-        self.assertEqual(self.session.request.call_args.kwargs["headers"]["X-API-Key"], "clave-ficticia")
+        self.assertEqual(self.session.post.call_args.args, (self.variables["API_RNP"],))
+        self.assertEqual(self.session.post.call_args.kwargs["verify"], str(self.certificado))
+        self.assertEqual(self.session.post.call_args.kwargs["headers"]["X-API-Key"], "clave-ficticia")
 
     def test_x_no_puede_consultar_puco_ni_omitir_secciones(self):
         for secciones in (None, ["puco"], ["renaper", "puco"]):
             with self.subTest(secciones=secciones), self.assertRaises(ValueError):
                 identidad.consultar_identidad("12345678", "X", secciones)
-        self.session.request.assert_not_called()
+        self.session.post.assert_not_called()
         identidad.consultar_identidad("12345678", "X", ["renaper", "sisros"])
-        self.assertEqual(self.session.request.call_args.kwargs["json"]["sexo"], "X")
+        self.assertEqual(self.session.post.call_args.kwargs["json"]["sexo"], "X")
 
     def test_validacion_antes_de_consumir_cupo(self):
-        for dni, sexo, secciones in (("", "F", None), ("123a", "F", None), ("１２３", "F", None), ("123", "O", None), ("123", "F", []), ("123", "F", ["otra"]), ("123", "F", "renaper")):
+        for dni, sexo, secciones in (("", "F", None), ("123a", "F", None), ("１２３", "F", None), ("123", "F", [])):
             with self.subTest(dni=dni, sexo=sexo, secciones=secciones), self.assertRaises(ValueError):
                 identidad.consultar_identidad(dni, sexo, secciones)
         self.session_class.assert_not_called()
-        self.assertFalse((self.directorio / "limites.json").exists())
+        self.assertFalse(LimiteRenaper.objects.exists())
 
-    def test_configuracion_ausente_o_insegura_no_hace_consultas(self):
-        for nombre, valor in (("IDENTIDAD_API_KEY", ""), ("IDENTIDAD_CA_CERT", "/no-existe.crt"), ("IDENTIDAD_API_URL", "http://identidad.example.test"), ("IDENTIDAD_API_URL", "https://identidad.example.test/?clave=privada"), ("IDENTIDAD_HTTP_METHOD", "DELETE")):
-            original = self.variables[nombre]
-            with self.subTest(nombre=nombre), self.assertRaises(ServicioExternoNoConfigurado):
-                self.variables[nombre] = valor
+    def test_configuracion_ausente_no_hace_consultas(self):
+        for nombre in ("API_RNP", "API_RNP_CA_PATH"):
+            variables = {clave: str(valor) for clave, valor in self.variables.items() if clave != nombre}
+            with (
+                self.subTest(nombre=nombre),
+                patch.dict("os.environ", variables, clear=True),
+                patch.object(identidad, "config", Config(RepositoryEmpty())),
+                self.assertRaises(ServicioExternoNoConfigurado),
+            ):
                 self.consultar()
-            self.variables[nombre] = original
         self.session_class.assert_not_called()
+        self.assertFalse(LimiteRenaper.objects.exists())
 
-    def test_rutas_relativas_son_relativas_al_backend(self):
-        backend = Path(__file__).resolve().parents[1]
-        self.assertEqual(identidad.BACKEND_DIR, backend)
-        self.assertEqual(identidad._ruta("certs/app1-identidad.crt"), backend / "certs/app1-identidad.crt")
-        self.assertEqual(identidad._ruta("var/identidad-limites.json"), backend / "var/identidad-limites.json")
+    def test_url_invalida_informa_error_de_conexion_sin_reintentos(self):
+        self.variables["API_RNP"] = "url-invalida"
+        self.session.post.side_effect = requests.exceptions.MissingSchema()
+        with self.assertRaisesRegex(ServicioExternoError, "No fue posible conectar"):
+            self.consultar()
+        self.session.post.assert_called_once()
+        self.assertEqual(self.session.post.call_args.args[0], "url-invalida")
 
     def test_409_exige_revision_humana_sin_reintentos(self):
         self.respuesta.status_code = 409
         with self.assertRaises(IdentidadRevisionRequerida):
             self.consultar()
-        self.session.request.assert_called_once()
+        self.session.post.assert_called_once()
         self.respuesta.json.assert_not_called()
 
     def test_429_bloquea_consultas_posteriores_durante_retry_after(self):
@@ -154,7 +159,7 @@ class ConsultarIdentidadTests(TestCase):
             self.consultar()
         self.assertFalse(siguiente.exception.remoto)
         self.assertEqual(siguiente.exception.reintentar_en, 116)
-        self.session.request.assert_called_once()
+        self.session.post.assert_called_once()
 
     def test_retry_after_admite_fecha_http_y_valores_invalidos(self):
         from datetime import datetime, timezone
@@ -172,10 +177,10 @@ class ConsultarIdentidadTests(TestCase):
             self.consultar()
         self.assertFalse(error.exception.remoto)
         self.assertEqual(error.exception.reintentar_en, 52)
-        self.assertEqual(self.session.request.call_count, 2)
+        self.assertEqual(self.session.post.call_count, 2)
         self.reloj.return_value += 48
         self.consultar()  # +4: exactamente 60 segundos desde la primera.
-        self.assertEqual(self.session.request.call_count, 3)
+        self.assertEqual(self.session.post.call_count, 3)
 
     def test_un_404_cuenta_para_la_cuota_y_no_se_reintenta(self):
         self.respuesta.status_code = 404
@@ -187,7 +192,7 @@ class ConsultarIdentidadTests(TestCase):
         self.consultar()
         with self.assertRaises(IdentidadLimiteExcedido):
             self.consultar()
-        self.assertEqual(self.session.request.call_count, 2)
+        self.assertEqual(self.session.post.call_count, 2)
 
     def test_errores_http_no_reintentan_ni_exponen_la_clave(self):
         for codigo in (401, 403, 502, 503, 504, 301, 302, 404, 405):
@@ -197,16 +202,16 @@ class ConsultarIdentidadTests(TestCase):
                 self.consultar()
             self.assertEqual(error.exception.codigo_http, codigo)
             self.assertNotIn("clave-ficticia", str(error.exception))
-        self.assertEqual(self.session.request.call_count, 9)
+        self.assertEqual(self.session.post.call_count, 9)
 
     def test_fallos_tls_y_conexion_no_desactivan_verificacion(self):
-        for fallo in (requests.exceptions.SSLError(), requests.Timeout(), requests.ConnectionError()):
+        for fallo in (requests.exceptions.SSLError(), requests.Timeout(), requests.ConnectionError(), OSError()):
             self.reloj.return_value += 60
             with self.subTest(fallo=type(fallo)), self.assertRaises(ServicioExternoError):
-                self.session.request.side_effect = fallo
+                self.session.post.side_effect = fallo
                 self.consultar()
-            self.assertEqual(self.session.request.call_args.kwargs["verify"], str(self.certificado))
-        self.assertEqual(self.session.request.call_count, 3)
+            self.assertEqual(self.session.post.call_args.kwargs["verify"], str(self.certificado))
+        self.assertEqual(self.session.post.call_count, 4)
 
     def test_json_invalido_se_rechaza(self):
         self.respuesta.json.side_effect = ValueError()

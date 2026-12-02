@@ -1,0 +1,1 @@
+export { LegajosSolicitud } from "./LegajosSolicitud"

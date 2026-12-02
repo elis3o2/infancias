@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "test": "node --test --test-concurrency=1 *.test.mjs",
+    "test:arquitectura": "node --test arquitectura.test.mjs",
     "test:solicitud": "node solicitud.test.mjs",
     "test:consulta": "node consulta-progresiva.test.mjs",
     "test:historias": "node historias-clinicas.test.mjs",

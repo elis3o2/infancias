@@ -7,8 +7,12 @@ from django.test import SimpleTestCase
 from src.apps.api_externa.clases import HCFResultado
 from src.apps.persona import services
 from src.apps.persona.services import Consulta as consulta, Persona as personas
+from src.apps.solicitud.services import Consultas as solicitudes
 from src.apps.persona.models import Persona
-from src.apps.persona.serializers import ConsultaPersonasSerializer, SaludDatosSerializer, PersonaValidateSerializer
+from src.apps.persona.serializers import (
+    AdolescenteConsultaSerializer, ConsultaPersonasSerializer, SaludDatosSerializer,
+    PersonaValidateSerializer, SolicitudAntecedenteSerializer,
+)
 
 
 def integrante(hc: int, dni: str, sexo: str = "M") -> HCFResultado:
@@ -59,7 +63,9 @@ class ConsultaPersonasTests(SimpleTestCase):
             patch.object(consulta, "consultar_solicitudes", return_value=[]),
             patch.object(consulta, "consultar_digitalizacion") as consultar,
         ):
-            resultado = services.consultar_adolescente({"id": 1, "dni": persona.dni, "sexo": persona.sexo})
+            resultado = AdolescenteConsultaSerializer(services.consultar_adolescente(
+                {"id": 1, "dni": persona.dni, "sexo": persona.sexo},
+            )).data
         consultar.assert_not_called()
         self.assertEqual(resultado["persona"]["hc"], 100)
         self.assertEqual(resultado["persona"]["hcf"], 50)
@@ -71,9 +77,11 @@ class ConsultaPersonasTests(SimpleTestCase):
             id=equipo, fecha_hora_creacion=None, equipo_id=equipo,
             equipo=SimpleNamespace(nombre=f"Equipo {equipo}"), motivo_id=None,
         ) for equipo in (1, 2)]
-        with patch.object(consulta.Solicitud.objects, "filter") as filtrar:
+        with patch.object(solicitudes.Solicitud.objects, "filter") as filtrar:
             filtrar.return_value.select_related.return_value.distinct.return_value = registros
-            resultado = services.consultar_solicitudes(persona)
+            resultado = SolicitudAntecedenteSerializer(
+                solicitudes.consultar_solicitudes(persona), many=True,
+            ).data
         filtrar.assert_called_once_with(adolescentes__persona=persona, rechazado=False)
         self.assertEqual([solicitud["id"] for solicitud in resultado], [1, 2])
 

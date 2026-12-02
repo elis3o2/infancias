@@ -1,18 +1,12 @@
 backend/.env
-backend/src/__pycache__
-backend/src/apps/__pycache__
-backend/src/apps/persona/__pycache__
-backend/src/apps/domicilio/__pycache__
-backend/src/apps/solicitud/__pycache__
-backend/src/apps/api_externa/__pycache__
 backend/src/migrations
-backend/core/__pycache__
 frontend/.env
 env
 backend/staticfiles/
 backend/var/
 backend/certs/
-backend/src/apps/persona/services/__pycache__
-backend/src/apps/solicitud/services/__pycache__
-backend/src/apps/api_externa/services/__pycache__
-backend/src/apps/domicilio/services/__pycache__
+
+# Caché de Python
+__pycache__/
+*.pyc
+*.pyo

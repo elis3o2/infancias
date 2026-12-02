@@ -1,0 +1,1 @@
+export { SolicitudListPage } from "./SolicitudListPage"

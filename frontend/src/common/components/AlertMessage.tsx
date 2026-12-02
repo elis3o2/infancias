@@ -1,5 +1,5 @@
-import { Alert, Snackbar } from '@mui/material';
-import type { AlertSeverity } from '../types';
+import { Alert, Snackbar } from '@mui/material'
+import type { AlertSeverity } from "../types"
 
 type Props = {
     open: boolean;

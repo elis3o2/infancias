@@ -11,6 +11,7 @@ from .serializers import (
     BusquedaHistorialSerializer, NinoHistorialSerializer, SolicitudHistorialSerializer,
     AdolescenteReadSerializer,
     ConsultaPersonasSerializer,
+    ConsultaPersonasResultadoSerializer,
     FamiliarSerializer,
     VinculoSerializer,
     RelacionAdolescenteSerializer,
@@ -32,8 +33,8 @@ class AdolescenteViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        if not getattr(user, "equipo_id", None):
-            return Adolescente.objects.none()
+        if not user.equipo_id:
+            return Adolescente.objects.all()
         return Adolescente.objects.filter(solicitud__equipo_id=user.equipo_id)
 
 
@@ -43,8 +44,8 @@ class FamiliarViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        if not getattr(user, "equipo_id", None):
-            return Familiar.objects.none()
+        if not user.equipo_id:
+            return Familiar.objects.all()
         return Familiar.objects.filter(solicitud__equipo_id=user.equipo_id)
 
 
@@ -82,9 +83,9 @@ class RelacionAdolescenteViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [IsAuthenticated, ReadOnly]
 
     def get_queryset(self):
-        equipo_id = getattr(self.request.user, "equipo_id", None)
+        equipo_id = self.request.user.equipo_id
         if equipo_id is None:
-            return RelacionAdolescente.objects.none()
+            return RelacionAdolescente.objects.select_related("vinculo")
         return RelacionAdolescente.objects.filter(
             adolescente1__solicitud__equipo_id=equipo_id,
             adolescente2__solicitud__equipo_id=equipo_id,
@@ -105,7 +106,8 @@ class ConsultaPersonasAPIView(APIView):
         serializer = ConsultaPersonasSerializer(data=data)
         serializer.is_valid(raise_exception=True)
         try:
-            return Response(consultar_personas(**serializer.validated_data))
+            resultado = consultar_personas(**serializer.validated_data)
+            return Response(ConsultaPersonasResultadoSerializer(resultado).data)
         except ServicioExternoError as exc:
             return respuesta_error_servicio(exc)
 

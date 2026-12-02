@@ -16,7 +16,7 @@ CONTRATOS = {
         "ReglasNNyA": ["crear_adolescente", "validar_adolescente"],
         "ReglasFamiliar": ["crear_familiar", "validar_familiar"],
         "CarpetaLegajo": ["resolver_legajo", "resolver_legajos_solicitud"],
-        "Consulta": ["consultar_adolescente", "consultar_familiar", "consultar_relaciones", "consultar_solicitudes", "consultar_personas"],
+        "Consulta": ["consultar_adolescente", "consultar_familiar", "consultar_relaciones", "consultar_personas"],
     },
     "solicitud": {
         "Creacion": ["crear_solicitud"],
@@ -26,7 +26,7 @@ CONTRATOS = {
         "Admision": ["agregar_adolescente", "agregar_familiar"],
         "ArchivoReglas": ["archivos_visibles", "validar_archivos"],
         "Comentarios": ["crear_comentario", "editar_comentario", "puede_comentar_solicitud", "puede_editar_comentario"],
-        "Consultas": ["obtener_solicitudes", "relaciones_solicitud", "familiares_validados_solicitud", "titulo_solicitud", "legajos_solicitud"],
+        "Consultas": ["consultar_solicitudes", "obtener_solicitudes", "relaciones_solicitud", "familiares_validados_solicitud", "titulo_solicitud", "legajos_solicitud"],
         "Formulario": ["validar_relaciones_formulario"],
         "Estadisticas": ["generar_reporte"],
         "Reporte": ["obtener_reporte_solicitudes"],
@@ -81,18 +81,25 @@ class ArquitecturaServiciosTests(SimpleTestCase):
                 self.assertFalse(any(isinstance(nodo, ast.ClassDef)
                                      for nodo in ast.walk(ast.parse(archivo.read_text()))))
         clases = import_module("src.apps.api_externa.clases")
-        for nombre in ("Ciudadano", "ConfiguracionIdentidad", "EstadoLimites", "ResultadoIdentidad",
+        for nombre in ("Ciudadano", "EstadoLimites", "ResultadoIdentidad",
                        "ConsultaIdentidad", "DatosPersonaRNP", "DatosSisrosRNP", "HCFResponse", "HCFResultado",
                        "ConsultaPersonaExternaDatos", "IdentidadHTTPError", "IdentidadRevisionRequerida",
                        "IdentidadRespuestaParcial", "IdentidadLimiteExcedido"):
             with self.subTest(clase=nombre):
                 self.assertEqual(getattr(clases, nombre).__module__, clases.__name__)
 
-    def test_cada_aplicacion_tiene_un_solo_archivo_views_y_serializers(self):
+    def test_vistas_y_serializers_respetan_la_estructura_de_cada_aplicacion(self):
         for app in CONTRATOS:
             carpeta = APPS / app
             for nombre in ("views", "serializers"):
                 with self.subTest(app=app, archivo=nombre):
+                    if app == "persona" and nombre == "serializers":
+                        self.assertFalse((carpeta / "serializers.py").exists())
+                        self.assertEqual(
+                            {archivo.name for archivo in (carpeta / "serializers").glob("*.py")},
+                            {"__init__.py", "sin_validar.py", "validados.py"},
+                        )
+                        continue
                     self.assertEqual(
                         set(carpeta.rglob(f"*{nombre}*.py")),
                         {carpeta / f"{nombre}.py"},

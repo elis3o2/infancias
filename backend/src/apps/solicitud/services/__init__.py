@@ -10,7 +10,7 @@ from .Comentarios import (
     crear_comentario, editar_comentario, puede_comentar_solicitud, puede_editar_comentario,
 )
 from .Consultas import (
-    familiares_validados_solicitud, legajos_solicitud, obtener_solicitudes,
+    consultar_solicitudes, familiares_validados_solicitud, legajos_solicitud, obtener_solicitudes,
     relaciones_solicitud, titulo_solicitud,
 )
 from .Creacion import crear_solicitud
@@ -22,7 +22,7 @@ from .Validacion import validar_solicitud
 
 __all__ = [
     "agregar_adolescente", "agregar_familiar", "archivos_visibles",
-    "crear_comentario", "crear_solicitud", "derivar_solicitud", "editar_comentario",
+    "consultar_solicitudes", "crear_comentario", "crear_solicitud", "derivar_solicitud", "editar_comentario",
     "familiares_validados_solicitud", "generar_reporte", "legajos_solicitud",
     "obtener_reporte_solicitudes", "obtener_solicitudes", "puede_agregar_familiares",
     "puede_comentar_solicitud", "puede_editar_comentario", "puede_ejecutar_accion", "puede_gestionar_admision",

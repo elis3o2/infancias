@@ -1,6 +1,6 @@
-import { domicilioFormToDomicilioInput } from "@/features/domicilio/utils"
-import { obtenerDatosSalud } from "@/features/persona/salud"
-import type { PersonaCreate } from "@/features/persona/types"
+import { domicilioFormToDomicilioInput } from "@/features/domicilio"
+import { obtenerDatosSalud } from "@/features/persona"
+import type { PersonaCreate } from "@/features/persona"
 import type { FamiliarValidacionInput, PersonaValidacionInput } from "./contracts"
 
 export function personaValidacionInput(persona: PersonaCreate): PersonaValidacionInput {

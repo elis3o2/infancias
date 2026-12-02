@@ -23,10 +23,7 @@ from .services import (
     obtener_direccion_geo,
     obtener_latitud_longitud_geo,
 )
-from .clases import (
-    RecursoExternoNoEncontrado,
-    ServicioExternoError,
-)
+from .clases import RecursoExternoNoEncontrado, ServicioExternoError
 
 
 class CiudadanoAPIView(APIView):
@@ -94,12 +91,7 @@ class GeoDataViewSet(ViewSet):
             return _respuesta_error_servicio(exc)
 
     @action(detail=False, methods=["get"], url_path="latitud-longitud")
-    def latitud_longitud(
-        self,
-        request: Request,
-        *args: object,
-        **kwargs: object,
-    ) -> Response:
+    def latitud_longitud(self, request: Request, *args: object, **kwargs: object) -> Response:
         serializer = GeoCoordenadasQuerySerializer(data=request.query_params)
         serializer.is_valid(raise_exception=True)
         try:

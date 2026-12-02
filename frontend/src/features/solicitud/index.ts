@@ -1,0 +1,5 @@
+export { CreatePage } from "./Creacion"
+export type { LegajoSolicitud } from "./types"
+export { LegajosSolicitud } from "./Legajos"
+export { SolicitudListPage } from "./Listado"
+export { ValidarSolicitud } from "./Detalle"

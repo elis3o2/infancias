@@ -1,20 +1,20 @@
-import { lazy, Suspense } from 'react';
-import { Box, CircularProgress } from '@mui/material';
-import { Navigate, Route, Routes } from 'react-router-dom';
-import PrivateRoute from '@/common/components/PrivateRoute';
-import Layout from '@/common/layouts/Layout';
+import { lazy, Suspense } from 'react'
+import { Box, CircularProgress } from '@mui/material'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { PrivateRoute } from "@/common/components"
+import { Layout } from "@/common/layouts"
 
-const LoginPage = lazy(() => import('../pages/LoginPage'));
-const BusquedaNinosPage = lazy(() => import('../pages/BusquedaNinosPage'));
-const HistorialNinoPage = lazy(() => import('../pages/HistorialNinoPage'));
-const ReportesPage = lazy(() => import('../pages/ReportesPage'));
-const BuscarCiudadano = lazy(() => import('../pages/CreatePage/CreatePage'));
+const LoginPage = lazy(() => import("../pages/LoginPage"));
+const BusquedaNinosPage = lazy(() => import("../pages/BusquedaNinosPage"));
+const HistorialNinoPage = lazy(() => import("../pages/HistorialNinoPage"));
+const ReportesPage = lazy(() => import("../pages/ReportesPage"));
+const BuscarCiudadano = lazy(() => import("../pages/CreatePage"));
 const ValidarSolicitud = lazy(() =>
-  import('@/features/solicitud/components/Cargados/Solicitud').then((module) => ({
-    default: module.ValidarSolicitud,
+  import("../pages/ValidarSolicitudPage").then((module) => ({
+    default: module.default,
   })),
 );
-import { SolicitudPage } from '@/pages/SolicitudPage';
+const SolicitudPage = lazy(() => import("../pages/SolicitudPage"));
 
 
 const PantallaDeCarga = () => (

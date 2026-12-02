@@ -2,8 +2,8 @@
 from django.db.models import Q
 from src.apps.api_externa.services import consultar_digitalizacion
 from src.apps.api_externa.clases import DatosDigitalizacion
-from src.apps.solicitud.models import Solicitud
-from ..models import Persona, Relacion
+from src.apps.solicitud.services.Consultas import consultar_solicitudes
+from ..models import Relacion
 from .Persona import buscar_persona
 
 
@@ -35,32 +35,6 @@ def _consultar_ciudadano(
     return datos.copy() if datos is not None else None
 
 
-def _serializar_persona_consulta(persona: Persona | None) -> dict | None:
-    if persona is None:
-        return None
-
-    return {
-        "nombre": persona.nombre,
-        "apellido": persona.apellido,
-        "sexo": persona.sexo,
-        "fecha_nacimiento": persona.fecha_nacimiento,
-        "dni": persona.dni,
-        "legajo": persona.legajo.numero if persona.legajo_id else None,
-        "carpeta": (
-            persona.legajo.carpeta.numero
-            if persona.legajo_id and persona.legajo.carpeta_id
-            else None
-        ),
-        "hc": persona.hc,
-        "hcf": persona.hcf,
-        "discapacidades": persona.discapacidades,
-        "consumos_problematicos": persona.consumos_problematicos,
-        "intentos_de_suicidio": persona.intentos_de_suicidio,
-        "problemas_socioambientales": persona.problemas_socioambientales,
-        "violencias": persona.violencias,
-    }
-
-
 def consultar_adolescente(data, *, ciudadanos: CiudadanosConsultados | None = None):
 
     dni = data["dni"]
@@ -73,87 +47,19 @@ def consultar_adolescente(data, *, ciudadanos: CiudadanosConsultados | None = No
     if not persona:
         ciudadano = _consultar_ciudadano(dni, sexo, ciudadanos)
 
-    relaciones = []
-
-    if persona:
-        relaciones = consultar_relaciones(persona)
-
     return {
         "id": data["id"],
-
-        "solicitudes": consultar_solicitudes(
-            persona=persona,
-            dni=dni,
-            sexo=sexo
-        ),
-
-        "persona": _serializar_persona_consulta(persona),
-        "ciudadano": ciudadano if ciudadano is not None else None,
-        "relaciones": relaciones,
+        "solicitudes": consultar_solicitudes(persona),
+        "persona": persona,
+        "ciudadano": ciudadano,
+        "relaciones": consultar_relaciones(persona) if persona else [],
     }
 
 
 def consultar_relaciones(persona):
-
-    relaciones = Relacion.objects.filter(
+    return Relacion.objects.filter(
         Q(persona_1=persona) | Q(persona_2=persona)
-    ).select_related(
-        "vinculo",
-        "persona_1",
-        "persona_2",
-    )
-
-    resultado = []
-
-    for relacion in relaciones:
-
-        persona_relacionada = (
-            relacion.persona_2
-            if relacion.persona_1_id == persona.id
-            else relacion.persona_1
-        )
-
-        resultado.append({
-            "vinculo": relacion.vinculo.nombre,
-            "persona": {
-                "nombre": persona_relacionada.nombre,
-                "apellido": persona_relacionada.apellido,
-                "dni": persona_relacionada.dni,
-                "sexo": persona_relacionada.sexo,
-            }
-        })
-
-    return resultado
-
-
-def consultar_solicitudes(
-    persona: Persona | None,
-    dni=None,
-    sexo=None
-):
-
-    if persona is None:
-        return []
-
-    solicitudes = Solicitud.objects.filter(
-        adolescentes__persona=persona,
-        rechazado=False
-    )
-
-    solicitudes = solicitudes.select_related(
-        "equipo",
-        "motivo",
-    ).distinct()
-
-    return [
-        {
-            "id": solicitud.id,
-            "fecha_creacion": solicitud.fecha_hora_creacion,
-            "equipo": solicitud.equipo.nombre if solicitud.equipo_id else None,
-            "motivo": solicitud.motivo.nombre if solicitud.motivo_id else None,
-        }
-        for solicitud in solicitudes
-    ]
+    ).select_related("vinculo", "persona_1", "persona_2")
 
 
 def consultar_familiar(data, *, ciudadanos: CiudadanosConsultados | None = None):
@@ -169,7 +75,7 @@ def consultar_familiar(data, *, ciudadanos: CiudadanosConsultados | None = None)
 
     return {
         "id": data["id"],
-        "persona": _serializar_persona_consulta(persona),
-        "ciudadano": ciudadano if ciudadano is not None else None,
+        "persona": persona,
+        "ciudadano": ciudadano,
         "relaciones": consultar_relaciones(persona) if persona else [],
     }

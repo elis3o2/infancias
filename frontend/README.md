@@ -1,4 +1,11 @@
-# React + TypeScript + Vite
+# Frontend de Infancias
+
+La organización por dominios, las interfaces públicas y las reglas de dependencia
+se documentan en [ESTRUCTURA.md](./ESTRUCTURA.md).
+
+Validación: `npm test`, `npm run lint` y `npm run build`.
+
+## Configuración de React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

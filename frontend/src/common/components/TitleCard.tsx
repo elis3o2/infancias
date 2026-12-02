@@ -1,6 +1,6 @@
-import type { Theme } from "@mui/material/styles";
-import { Card, CardContent, CardHeader, Divider, type SxProps } from "@mui/material";
-import type { ReactNode } from "react";
+import type { Theme } from "@mui/material/styles"
+import { Card, CardContent, CardHeader, Divider, type SxProps } from "@mui/material"
+import type { ReactNode } from "react"
 
 type Props = {
   titulo: string;
@@ -31,13 +31,12 @@ export const TitledCard = ({ titulo, componente, sx }: Props) => {
         title={titulo}
         slotProps={{ title: { variant: 'h6', sx: { fontWeight: 600, letterSpacing: '-0.01em' } } }}
         sx={{
-          px: { xs: 2, sm: 3 },
-          pt: { xs: 2, sm: 2.5 },
-          pb: 1.5,
+          px: { xs: 1.5, sm: 2 },
+          py: 1.25,
         }}
       />
       <Divider />
-      <CardContent sx={{ px: { xs: 2, sm: 3 }, py: { xs: 2, sm: 2.5 } }}>
+      <CardContent sx={{ px: { xs: 1.5, sm: 2 }, py: 1.5, '&:last-child': { pb: 1.5 } }}>
         {componente}
       </CardContent>
     </Card>

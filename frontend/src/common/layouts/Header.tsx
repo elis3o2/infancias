@@ -1,5 +1,5 @@
 import { AppBar, Toolbar, Box, Typography } from "@mui/material"
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom"
 
 export const Header = () => {
   const navigate = useNavigate();
@@ -11,20 +11,22 @@ export const Header = () => {
         backgroundColor: "#005cc6",
       }}
     >
-      <Toolbar sx={{ minHeight: 80 }}>
+      <Toolbar variant="dense" sx={{ minHeight: 56, py: 1, gap: 1.5 }}>
       <Box
         component="img"
         src={`${import.meta.env.BASE_URL}azul.png`}
         alt="Municipalidad de Rosario"
         onClick={() => navigate("/solicitud/")}
         sx={{
-          height: 55,
+          height: { xs: 32, sm: 40 },
           width: "auto",
-          mr: 2,
+          maxWidth: { xs: 80, sm: 120 },
+          objectFit: 'contain',
+          flexShrink: 0,
           cursor: "pointer",
         }}
       />
-        <Box>
+        <Box sx={{ minWidth: 0 }}>
           <Typography
             variant="h6"
             sx={{

@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import type { AlertProps } from '@mui/material';
+import type { ReactNode } from 'react'
+import type { AlertProps } from '@mui/material'
 
 export type Setter<T> = React.Dispatch<React.SetStateAction<T>>;
 export type APIResponseObj = Record<string, unknown>;

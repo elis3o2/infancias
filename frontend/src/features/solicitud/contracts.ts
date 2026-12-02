@@ -1,6 +1,6 @@
-import type { DomicilioInput, InstitucionInput } from "../domicilio/types"
-import type { AdolescenteInput } from "../persona/types"
-import type { DatosSalud } from "../persona/salud"
+import type { DomicilioInput, InstitucionInput } from "@/features/domicilio"
+import type { AdolescenteInput } from "@/features/persona"
+import type { DatosSaludPersona } from "@/features/persona"
 
 export type AdolescenteSolicitudInput = AdolescenteInput
 
@@ -10,12 +10,11 @@ export type InstitucionSolicitudInput = (
 )
 
 
-
-export type PersonaValidacionInput = DatosSalud & {
+export type PersonaValidacionInput = DatosSaludPersona & {
   nombre: string
   apellido: string
   dni: string
-  sexo: "M" | "F"
+  sexo: "M" | "F" | "X"
   fecha_nacimiento: string
 }
 

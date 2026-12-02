@@ -1,14 +1,14 @@
-import { Suspense, useState } from 'react';
-import { Box, CircularProgress, useMediaQuery, useTheme } from '@mui/material';
-import { Outlet, useLocation } from 'react-router-dom';
-import Navbar from './Navbar';
-import Sidebar from './Sidebar';
-import { Footer } from './Footer';
-import { NAVBAR_HEIGHT, SIDEBAR_WIDTH } from './layoutConfig';
+import { Suspense, useState } from 'react'
+import { Box, CircularProgress, useMediaQuery, useTheme } from '@mui/material'
+import { Outlet, useLocation } from 'react-router-dom'
+import Navbar from "./Navbar"
+import Sidebar from "./Sidebar"
+import { Footer } from "./Footer"
+import { NAVBAR_HEIGHT, SIDEBAR_WIDTH } from "./layoutConfig"
 
 const Layout = () => {
   const theme = useTheme();
-  const escritorio = useMediaQuery(theme.breakpoints.up('md'), { defaultMatches: true, noSsr: true });
+  const escritorio = useMediaQuery(theme.breakpoints.up('lg'), { defaultMatches: true, noSsr: true });
   const [desktopOpen, setDesktopOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { pathname } = useLocation();

@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { TextField } from "@mui/material"
-import { fechaAISO, formatFecha, validarFechaIngresada } from "../fechas"
+import { fechaAISO, formatFecha, validarFechaIngresada } from "../utils"
 
 type Props = {
   label: string

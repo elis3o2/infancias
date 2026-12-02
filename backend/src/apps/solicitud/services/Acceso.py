@@ -9,7 +9,6 @@ def puede_seguir_solicitudes(usuario) -> bool:
     return bool(
         usuario and usuario.is_authenticated
         and usuario.equipo_id in {ID_ENTRADA, ID_ADMISION}
-        and (usuario_tiene_rol(usuario, "entrada") or usuario_tiene_rol(usuario, "admision"))
     )
 
 
@@ -17,7 +16,6 @@ def puede_registrar_situaciones(usuario) -> bool:
     return bool(
         puede_seguir_solicitudes(usuario)
         and usuario.equipo_id == ID_ADMISION
-        and usuario_tiene_rol(usuario, "admision")
     )
 
 

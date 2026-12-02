@@ -5,12 +5,7 @@ from .views import CiudadanoAPIView, GeoDataViewSet, HistoriaClinicaAPIView
 
 
 router = DefaultRouter()
-router.register(
-    "geolocalizacion",
-    GeoDataViewSet,
-    basename="externa-geolocalizacion",
-)
-
+router.register("geolocalizacion", GeoDataViewSet, basename="externa-geolocalizacion",)
 
 urlpatterns = [
     path("", include(router.urls)),

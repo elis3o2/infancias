@@ -73,6 +73,7 @@ class SolicitudViewSet(viewsets.ModelViewSet):
             clase_serializer(solicitud, context={"request": request}).data
         )
 
+
     def create(self, request, *args, **kwargs):
         data = {
             key: value
@@ -103,15 +104,18 @@ class SolicitudViewSet(viewsets.ModelViewSet):
             status=status.HTTP_201_CREATED,
         )
 
+
     @action(detail=False, methods=["get"])
     def sin_validar(self, request):
         queryset = self.get_queryset()
         return Response(self.get_serializer(queryset, many=True).data)
 
+
     @action(detail=False, methods=["get"])
     def validados(self, request):
         queryset = self.get_queryset()
         return Response(self.get_serializer(queryset, many=True).data)
+
 
     @action(detail=False, methods=["get"])
     def rechazados(self, request):
@@ -140,6 +144,7 @@ class SolicitudViewSet(viewsets.ModelViewSet):
             status=status.HTTP_200_OK,
         )
 
+
     @action(detail=True, methods=["put"])
     def rechazar(self, request, pk=None):
         solicitud = self.get_object()
@@ -152,6 +157,7 @@ class SolicitudViewSet(viewsets.ModelViewSet):
             SolicitudValReadSerializer(solicitud, context={"request": request}).data
         )
 
+
     @action(detail=True, methods=["put"])
     def derivar(self, request, pk=None):
         solicitud = self.get_object()
@@ -160,6 +166,7 @@ class SolicitudViewSet(viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
         derivar_solicitud(solicitud=solicitud, **serializer.validated_data)
         return Response(status=status.HTTP_200_OK)
+
 
     @action(detail=True, methods=["post"], url_path="familiares")
     def agregar_familiar(self, request, pk=None):
@@ -176,6 +183,7 @@ class SolicitudViewSet(viewsets.ModelViewSet):
             status=status.HTTP_201_CREATED,
         )
 
+
     @action(detail=True, methods=["post"], url_path="adolescentes")
     def agregar_adolescente(self, request, pk=None):
         solicitud = self.get_object()
@@ -190,6 +198,7 @@ class SolicitudViewSet(viewsets.ModelViewSet):
             ).data,
             status=status.HTTP_201_CREATED,
         )
+
 
     @action(detail=True, methods=["post"])
     def comentar(self, request, pk=None):
@@ -206,11 +215,8 @@ class SolicitudViewSet(viewsets.ModelViewSet):
             status=status.HTTP_201_CREATED,
         )
 
-    @action(
-        detail=True,
-        methods=["patch"],
-        url_path=r"comentarios/(?P<comentario_id>[0-9]+)",
-    )
+
+    @action(detail=True, methods=["patch"], url_path=r"comentarios/(?P<comentario_id>[0-9]+)")
     def editar_comentario(self, request, pk=None, comentario_id=None):
         solicitud = self.get_object()
         serializer = SolicitudComentarioSerializer(data=request.data)
@@ -232,6 +238,8 @@ class SolicitudViewSet(viewsets.ModelViewSet):
         return Response(generar_reporte(self.get_queryset()))
 
 
+
+
 class ArchivoViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = ArchivoSerializer
     permission_classes = [IsAuthenticated]
@@ -251,6 +259,8 @@ class ArchivoViewSet(viewsets.ReadOnlyModelViewSet):
             Path(archivo.nombre).name,
         )
         return response
+
+
 
 
 class ReportesSolicitudAPIView(APIView):

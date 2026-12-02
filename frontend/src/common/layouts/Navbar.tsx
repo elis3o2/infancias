@@ -1,10 +1,10 @@
-import React, { useContext, useState } from 'react';
-import { AppBar, Toolbar, IconButton, MenuItem, Button, Typography, Menu, Box } from '@mui/material';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRightFromBracket, faUser, faArrowLeft, faBars } from '@fortawesome/free-solid-svg-icons';
-import { AuthContext } from '../contex';
-import { useNavigate } from 'react-router-dom';
-import { NAVBAR_HEIGHT } from './layoutConfig';
+import React, { useContext, useState } from 'react'
+import { AppBar, Toolbar, IconButton, MenuItem, Button, Typography, Menu, Box } from '@mui/material'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faArrowRightFromBracket, faUser, faArrowLeft, faBars } from '@fortawesome/free-solid-svg-icons'
+import { AuthContext } from "../context"
+import { useNavigate } from 'react-router-dom'
+import { NAVBAR_HEIGHT } from "./layoutConfig"
 
 interface NavbarProps {
   backTo?: string;  // Ruta opcional para mostrar la flecha

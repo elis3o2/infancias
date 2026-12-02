@@ -1,10 +1,7 @@
 """Identidad local y actualización de los datos de salud recibidos."""
 from ..models import Persona
 
-DATOS_SALUD = (
-    "hc", "hcf", "discapacidades", "consumos_problematicos", "intentos_de_suicidio",
-    "problemas_socioambientales", "violencias",
-)
+from .Salud import DATOS_SALUD
 
 
 def buscar_persona(dni: str, sexo: str | None = None) -> Persona | None:

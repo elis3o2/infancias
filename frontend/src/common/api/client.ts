@@ -1,6 +1,6 @@
-import axios from 'axios';
-import type { AxiosInstance, AxiosRequestConfig, AxiosError, AxiosResponse } from 'axios';
-import type { AuthTokens } from '../contex/types';
+import axios from 'axios'
+import type { AxiosInstance, AxiosRequestConfig, AxiosError, AxiosResponse } from 'axios'
+import { readStoredTokens, storeTokens, clearTokens } from "@/common/session"
 
 interface RetryableRequestConfig extends AxiosRequestConfig {
   _retry?: boolean;
@@ -27,22 +27,6 @@ const bareClient: AxiosInstance = axios.create({
 
 let isRefreshing = false;
 let queue: QueueItem[] = [];
-
-function readStoredTokens(): AuthTokens | null {
-  const stored = localStorage.getItem('tokens');
-
-  if (!stored) return null;
-
-  try {
-    const parsed = JSON.parse(stored) as Partial<AuthTokens>;
-    return typeof parsed.access === 'string' && typeof parsed.refresh === 'string'
-      ? { access: parsed.access, refresh: parsed.refresh }
-      : null;
-  } catch {
-    localStorage.removeItem('tokens');
-    return null;
-  }
-}
 
 // inject access token
 axiosClient.interceptors.request.use((cfg) => {
@@ -95,10 +79,7 @@ axiosClient.interceptors.response.use(
         );
         const newAccess = response.data.access;
 
-        localStorage.setItem(
-          'tokens',
-          JSON.stringify({ access: newAccess, refresh: tokens.refresh })
-        );
+        storeTokens({ access: newAccess, refresh: tokens.refresh });
         axiosClient.defaults.headers.common.Authorization = `Bearer ${newAccess}`;
 
         queue.forEach((p) => p.res(newAccess));
@@ -107,7 +88,7 @@ axiosClient.interceptors.response.use(
         orig.headers = { ...orig.headers, Authorization: `Bearer ${newAccess}` };
         return axiosClient(orig);
       } catch (refreshError) {
-        localStorage.removeItem('tokens');
+        clearTokens();
         window.location.href = `${import.meta.env.BASE_URL}login/`;
         queue.forEach((p) => p.rej(refreshError));
         queue = [];
@@ -120,7 +101,6 @@ axiosClient.interceptors.response.use(
     return Promise.reject(err);
   }
 );
-
 
 
 export default axiosClient;

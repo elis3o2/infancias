@@ -6,7 +6,7 @@ export const Footer = () => {
       component="footer"
       sx={{
         width: "100%",
-        py: 2,
+        py: 1,
         px: 2,
         textAlign: "center",
         borderTop: "1px solid",

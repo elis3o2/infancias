@@ -1,0 +1,5 @@
+export { InstitucionCard } from "./InstitucionCard"
+export { InstitucionComponent } from "./InstitucionComponent"
+export { InstitucionesList } from "./InstitucionesList"
+export { InstitucionForm } from "./InstitucionForm"
+export { InstitucionList } from "./InstitucionList"

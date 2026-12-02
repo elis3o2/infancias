@@ -1,13 +1,6 @@
-import type { Institucion, InstitucionInput } from "../domicilio/types"
-import type {
-  AdolescenteCrud,
-  AdolescenteInput,
-  Equipo,
-  Familiar,
-  Persona,
-  RelacionAdolescenteInput,
-  Vinculo,
-} from "../persona/types"
+import type { Equipo } from "./Equipo"
+import type { Institucion, InstitucionInput } from "@/features/domicilio"
+import type { AdolescenteCrud, AdolescenteInput, Familiar, Persona, RelacionAdolescenteInput, Vinculo } from "@/features/persona"
 
 export type MotivoSolicitud = {
   id: number
@@ -43,12 +36,9 @@ export type SolicitudCreate = {
 )
 
 
-export type {
-  AdolescenteSolicitudInput, PersonaValidacionInput, LegajoValidacionInput, FamiliarValidacionInput,
-  AdolescenteValidacionInput, SolicitudValidacionInput,
-} from "./contracts"
-export type { RelacionAdolescenteInput } from "../persona/types"
-export type { ReferenciaInstitucionInput } from "../domicilio/types"
+export type { AdolescenteSolicitudInput, PersonaValidacionInput, LegajoValidacionInput, FamiliarValidacionInput, AdolescenteValidacionInput, SolicitudValidacionInput } from "./contracts"
+export type { RelacionAdolescenteInput } from "@/features/persona"
+export type { ReferenciaInstitucionInput } from "@/features/domicilio"
 
 /**
  * Shared detail returned by the API for pending, validated and rejected

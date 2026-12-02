@@ -6,15 +6,17 @@ por etapas del proceso ni por cantidad de líneas.
 
 ## Estructura
 
-Las aplicaciones conservan `models.py`, `serializers.py`, `views.py` y `urls.py`
+Las aplicaciones conservan `models.py`, `views.py` y `urls.py`
 como puntos de integración con Django. Los antiguos `services.py` se reemplazan
 por paquetes `services/`, con una interfaz pública explícita en `__init__.py`.
 
-Cada aplicación tiene **un único `views.py` y un único `serializers.py`**.
-Las vistas y serializers de historial están en los archivos de `persona`;
-los de reportes y altas de Admisión, en los de `solicitud`. No se crean variantes
-como `historial_views.py` o `admision_serializers.py`. La separación por
-responsabilidades se mantiene en los servicios, no duplicando estos archivos.
+Cada aplicación tiene un único `views.py`. Los serializers de `persona` se
+agrupan en `serializers/sin_validar.py` (carga inicial y consulta previa) y
+`serializers/validados.py` (identidad confirmada, validación, salud, legajos e
+historial). `serializers/__init__.py` conserva los imports públicos existentes.
+Los serializers de lectura compartidos por ambas etapas están en `validados.py`.
+Las demás aplicaciones conservan un único `serializers.py`; los de reportes
+y altas de Admisión siguen en `solicitud`.
 
 | Aplicación | Módulos de servicios | Decisiones que encapsulan |
 | --- | --- | --- |

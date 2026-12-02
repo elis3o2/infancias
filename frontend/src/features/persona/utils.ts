@@ -1,21 +1,14 @@
-import type {
-  AdolescenteCreate,
-  AdolescenteInput,
-  AdolescenteWriteInput,
-  FamiliarCreate,
-  FamiliarInput,
-  PersonaCreate,
-} from "./types";
-import type { Ciudadano, PersonaResp } from "@/features/api_externa/types"
-import { obtenerDatosSalud } from "./salud"
-import { domicilioFormToDomicilioInput } from "../domicilio/utils";
+import type { AdolescenteCreate, AdolescenteInput, AdolescenteWriteInput, FamiliarCreate, FamiliarInput, PersonaCreate } from "./types"
+import type { Ciudadano, PersonaResp } from "./Consulta"
+import { obtenerDatosSalud } from "./Salud"
+import { domicilioFormToDomicilioInput } from "@/features/domicilio"
 
 export function correoEsValido(correo: string) : boolean {
   const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
   return correo.trim() !== "" && EMAIL_REGEX.test(correo.trim())
 }
 
-function sexoFormToSexoInput(sexo: "M" | "F" | ""): "M" | "F" {
+function sexoFormToSexoInput(sexo: "M" | "F" | "X" | ""): "M" | "F" | "X" {
   if (sexo === "") {
     throw new Error("El sexo es obligatorio");
   }
@@ -65,7 +58,6 @@ export function adolescenteCreateToAdolescenteInput(adolescente: AdolescenteCrea
     escolarizado: adolescente.escolarizado,
   };
 }
-
 
 
 export function ciudadanoToPersona(ciudadano: Ciudadano): PersonaCreate {

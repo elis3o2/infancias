@@ -78,13 +78,10 @@ export type DomicilioInput = {
 }
 
 
-
-
 export type TipoInstitucion = {
     id: number,
     nombre: string
 }
-
 
 
 export type Institucion = {

@@ -9,8 +9,9 @@ INSERT INTO vinculo (nombre, adolescente) VALUES
 ('Hermano/a', true),
 ('Medio hermano/a', true),
 ('Hermanastro/a', true),
-('Primo', true);
-
+('Primo', true),
+('Padre/Madre', true),
+('Hijo/Hija', true);
 
 INSERT INTO tipo_institucion (nombre) VALUES
 ("DEFENSORÍA DE NIÑOS, NIÑAS Y ADOLESCENTES"),

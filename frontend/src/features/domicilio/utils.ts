@@ -1,4 +1,4 @@
-import type { Domicilio, DomicilioFormData, DomicilioInput, InstitucionFormData, InstitucionInput } from "./types";
+import type { Domicilio, DomicilioFormData, DomicilioInput, InstitucionFormData, InstitucionInput } from "./types"
 
 
 export function esInstitucionExistente(institucion: InstitucionInput):
@@ -35,8 +35,6 @@ export function institucionFormToInstitucionInput(institucion: InstitucionFormDa
     }),
   };
 }
-
-
 
 
 export function domicilioFormToDomicilioInput(domicilio: DomicilioFormData): DomicilioInput {
