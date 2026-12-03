@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react"
 import path from "path"
 
 export default defineConfig(({ command }) => ({
-  base: command === "build" ? "/casainfancias/" : "/",
+  base: command === "build" ? "/formularioinfancias/" : "/",
   plugins: [react()],
 
   resolve: {

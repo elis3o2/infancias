@@ -112,6 +112,7 @@ Los imports exclusivamente de tipos no forman parte del grafo de ejecución.
 Las pruebas funcionales pueden acceder a archivos internos para verificar reglas
 concretas sin convertirlas en parte de la interfaz pública de producción.
 
-La compilación conserva la base de publicación `/casainfancias/` y las rutas
+La compilación usa la base pública `/formularioinfancias/`; el proxy la traduce
+a `/casainfancias/` para Django. Conserva las rutas
 `/buscar`, `/login`, `/solicitud`, `/validar/:id`, `/historial`, `/historial/:id`
 y `/reportes`.

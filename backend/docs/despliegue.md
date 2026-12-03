@@ -2,21 +2,25 @@
 
 ## Direcciones y alcance
 
-- Público: `https://salud1.dyndns.org/casainfancias/`.
+- Público: `https://salud1.dyndns.org/formularioinfancias/`.
 - Interno: `http://192.168.64.49:7451/casainfancias/`.
-- La página de inicio siempre es `/casainfancias/buscar`: `/`, `/casainfancias` y
-  `/casainfancias/` redirigen allí sin exigir inicio de sesión.
-- La API publicada está en `/casainfancias/api/`; `/api/` se conserva para desarrollo.
+- La página pública de inicio es `/formularioinfancias/buscar`. El proxy traduce
+  `/formularioinfancias/` a `/casainfancias/` en el servidor interno y adapta las
+  redirecciones para conservar el prefijo público en el navegador.
+- La API pública está en `/formularioinfancias/api/`; Django la recibe en
+  `/casainfancias/api/`. `/api/` se conserva para desarrollo.
 - Gunicorn escucha solo en `127.0.0.1:8001`. Nginx recibe las conexiones externas.
 - El frontend compilado usa el origen de la página, no la URL de desarrollo
-  de `frontend/.env`. No requiere CORS ni una compilación por cada dirección.
+  de `frontend/.env`. La compilación predeterminada está destinada al acceso público.
+  Para publicar directamente bajo el prefijo interno, compilar con
+  `npm run build -- --base=/casainfancias/` en una instalación separada.
 
 Estos archivos son plantillas: todavía hay que configurar el servidor real.
 No se ejecutan migraciones, cambios de esquema ni modificaciones de archivos `.db`.
 
 ### Cambio de prefijo en una instalación existente
 
-El prefijo publicado es `/casainfancias/`, tanto por HTTPS como por la IP interna.
+El prefijo público es `/formularioinfancias/` y el interno es `/casainfancias/`.
 No cambia la carpeta `/home/rmdelfa/infancias/infancias`, el nombre del servicio
 instalado ni los puertos. No alcanza con modificar la regla de Nginx: después de
 actualizar el código en el servidor hay que recompilar y recopilar los estáticos:
@@ -25,20 +29,22 @@ actualizar el código en el servidor hay que recompilar y recopilar los estátic
 cd /home/rmdelfa/infancias/infancias/frontend
 npm run build
 cd ../backend
-../env/bin/python manage.py collectstatic --noinput --settings=core.settings_production
+../env/bin/python manage.py collectstatic --noinput
 ```
 
 Luego reiniciar el servicio Gunicorn existente (por ejemplo,
 `gunicorn-infancias.service` si fue instalado con ese nombre) y actualizar las
-reglas de Nginx que correspondan. El proxy debe conservar `/casainfancias/` al
-reenviar a `192.168.64.49:7451`. Los enlaces anteriores con `/infancias/` dejan
+reglas de Nginx que correspondan. El proxy público debe traducir
+`/formularioinfancias/` a `/casainfancias/` al reenviar a `192.168.64.49:7451`,
+incluidos `assets/` y `api/`. Los enlaces anteriores con `/infancias/` dejan
 de ser las rutas de la aplicación; actualizar marcadores y enlaces compartidos.
 
 ## Antes de publicar
 
 1. Ruta confirmada: `/home/rmdelfa/infancias/infancias`; usuario del servicio: `rmdelfa`.
 2. HTTPS termina en el Nginx de **otro equipo**, que debe reenviar a
-   `http://192.168.64.49:7451` sin eliminar `/casainfancias/`. Confirmar su IP de origen
+   `http://192.168.64.49:7451`, traduciendo `/formularioinfancias/` a
+   `/casainfancias/`. Confirmar su IP de origen
    para reemplazar `REEMPLAZAR_IP_PROXY` en la configuración interna al habilitar el
    acceso público. Esto lo coordina el administrador del proxy; no bloquea las
    pruebas internas por IP. Solo se confía
@@ -84,11 +90,17 @@ Conservar las variables de conexión y servicios en `backend/.env`, fuera de Git
 No agregar claves de APIs al frontend. Agregar/verificar en ese archivo:
 
 ```dotenv
+DEBUG=False
 ALLOWED_HOSTS=salud1.dyndns.org,192.168.64.49
+CORS_ALLOWED_ORIGINS=
 ```
 
+Estas variables son obligatorias: `settings.py` las lee sin valores por defecto.
+Las rutas de estáticos se definen en `settings.py`: `frontend/dist` y
+`backend/staticfiles` dentro del proyecto.
+
 `DJANGO_SECRET_KEY` debe tener al menos 50 caracteres aleatorios, ser privada y no
-empezar por `django-insecure-`. Producción rechaza claves claramente inseguras.
+empezar por `django-insecure-`. El comando `check --deploy` informa sobre claves inseguras.
 Si se reemplaza una clave existente, se invalidan los tokens/sesiones anteriores.
 El usuario del servicio necesita permiso para leer `.env`; restringir su acceso
 (por ejemplo, modo 600 si es su propietario). No compartir su contenido.
@@ -96,16 +108,15 @@ El usuario del servicio necesita permiso para leer `.env`; restringir su acceso
 Desde `backend`, después de completar `.env` y compilar:
 
 ```bash
-../env/bin/python manage.py collectstatic --noinput --settings=core.settings_production
-../env/bin/python manage.py check --deploy --settings=core.settings_production
+../env/bin/python manage.py collectstatic --noinput
+../env/bin/python manage.py check --deploy
 ../env/bin/gunicorn --check-config --config gunicorn.conf.py
 ```
 
-Se esperan avisos sobre no forzar HTTPS globalmente y HSTS: se admite HTTP interno,
-y HSTS afectaría también al resto del dominio. El virtual host público debe exigir
-HTTPS. No ignorar otros avisos. Las cookies de sesión/CSRF requieren HTTPS; el acceso
-normal de la aplicación usa JWT, no esas cookies. Un futuro acceso al admin por IP
-HTTP no debe resolverse desactivando la protección global de cookies.
+HTTPS se gestiona en el proxy público; el servidor interno recibe HTTP.
+La aplicación usa JWT por cabecera, sin autenticación por cookies. En producción,
+frontend y API comparten origen y `CORS_ALLOWED_ORIGINS` puede quedar vacío.
+Para desarrollo, incluir los orígenes del frontend con su protocolo y puerto.
 
 ## Servicio de Gunicorn
 
@@ -120,8 +131,9 @@ sudo systemctl status infancias --no-pager
 sudo journalctl -u infancias -n 50 --no-pager
 ```
 
-El servicio carga `core.settings_production`; `runserver` sigue usando la configuración
-de desarrollo. Dos procesos y cuatro hilos por proceso son un punto de partida:
+Gunicorn y `runserver` usan `core.settings`; las diferencias entre entornos se
+definen en `backend/.env`. Si el servicio fija `DJANGO_SETTINGS_MODULE`, usar
+`core.settings`. Dos procesos y cuatro hilos por proceso son un punto de partida:
 ajustar `GUNICORN_WORKERS`/`GUNICORN_THREADS` en el servicio según memoria, CPU y
 concurrencia. Los tiempos de espera deben evaluarse con las APIs reales.
 
@@ -146,7 +158,8 @@ concurrencia. Los tiempos de espera deben evaluarse con las APIs reales.
    sudo systemctl reload nginx
    ```
 
-El proxy conserva `/casainfancias/` al reenviar; no agregar una barra final a
+El proxy público traduce el prefijo; el Nginx interno conserva `/casainfancias/`
+al reenviar a Gunicorn. No agregar una barra final a
 `proxy_pass http://127.0.0.1:8001`. WhiteNoise sirve los estáticos recopilados.
 Nginx admite cuerpos de hasta 40 MB en total; revisar este límite si se necesitan
 varios adjuntos grandes. No se agrega ningún directorio de archivos privados como
@@ -158,13 +171,13 @@ documentos y otros datos de consulta en logs; restringir igualmente los logs de 
 ```bash
 curl -I http://192.168.64.49:7451/
 curl -I http://192.168.64.49:7451/casainfancias/login
-curl -I https://salud1.dyndns.org/casainfancias/login
+curl -I https://salud1.dyndns.org/formularioinfancias/login
 ```
 
 La primera respuesta debe redirigir a `/casainfancias/buscar`; las otras deben devolver HTML
-con estado 200. En un navegador, probar ambos accesos, recargar una ruta interna,
-comprobar logo/estilos y verificar que las consultas van a `/casainfancias/api/` en el
-mismo origen. Probar autenticación y servicios con cuentas/datos de prueba autorizados.
+con estado 200. En un navegador, probar el acceso público y recargar una ruta,
+comprobar logo/estilos y verificar que las consultas van a `/formularioinfancias/api/`
+en el mismo origen. Probar autenticación y servicios con cuentas/datos de prueba autorizados.
 No asumir que una página que carga implica que MySQL, LDAP, correo y las APIs funcionan.
 
 En cada actualización: conservar una copia de la versión anterior, instalar dependencias,
