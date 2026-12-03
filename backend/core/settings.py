@@ -32,7 +32,7 @@ USE_I18N = True
 # STATIC (VITE + WHITENOISE)
 # --------------------------------------------------
 
-STATIC_URL = "/casainfancias/"
+STATIC_URL = "/formularioinfancias/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 STATICFILES_DIRS = [

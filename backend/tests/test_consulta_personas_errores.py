@@ -18,7 +18,7 @@ from src.apps.persona.views import ConsultaPersonasAPIView
 
 class ConsultaPersonasErroresTests(SimpleTestCase):
     def consultar(self, error):
-        request = APIRequestFactory().get("/casainfancias/api/persona/ciudadano/", {"adolescentes": "[]"})
+        request = APIRequestFactory().get("/formularioinfancias/api/persona/ciudadano/", {"adolescentes": "[]"})
         force_authenticate(request, user=SimpleNamespace(is_authenticated=True, is_superuser=True, equipo_id=1))
         with patch("src.apps.persona.views.consultar_personas", side_effect=error):
             return ConsultaPersonasAPIView.as_view()(request)
@@ -61,7 +61,7 @@ class ConsultaPersonasErroresTests(SimpleTestCase):
                         "fecha_nacimiento": "2000-01-01", "requiere_revision": False,
                     }}})
 
-                request = APIRequestFactory().get("/casainfancias/api/persona/ciudadano/", {
+                request = APIRequestFactory().get("/formularioinfancias/api/persona/ciudadano/", {
                     "adolescentes": json.dumps([{"id": 1, "dni": "12345678", "sexo": "F"}]),
                     "familiares": json.dumps([{"id": 2, "dni": "87654321", "sexo": "F"}]),
                 })

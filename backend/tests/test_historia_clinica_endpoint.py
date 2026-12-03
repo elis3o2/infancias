@@ -26,7 +26,7 @@ class HistoriaClinicaEndpointTests(SimpleTestCase):
         return HistoriaClinicaAPIView.as_view()(request)
 
     def test_endpoint_esta_registrado(self):
-        for ruta in ("/api/externa/historia-clinica/", "/casainfancias/api/externa/historia-clinica/"):
+        for ruta in ("/api/externa/historia-clinica/", "/formularioinfancias/api/externa/historia-clinica/"):
             self.assertIs(resolve(ruta, urlconf="core.urls").func.view_class, HistoriaClinicaAPIView)
 
     def test_consulta_hcf_y_devuelve_salud_e_integrantes_sin_reconsultar_identidad(self):

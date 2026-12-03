@@ -3,24 +3,22 @@
 ## Direcciones y alcance
 
 - Público: `https://salud1.dyndns.org/formularioinfancias/`.
-- Interno: `http://192.168.64.49:7451/casainfancias/`.
-- La página pública de inicio es `/formularioinfancias/buscar`. El proxy traduce
-  `/formularioinfancias/` a `/casainfancias/` en el servidor interno y adapta las
-  redirecciones para conservar el prefijo público en el navegador.
+- Interno: `http://192.168.64.49:7451/formularioinfancias/`.
+- La página de inicio es `/formularioinfancias/buscar`. El proxy conserva
+  `/formularioinfancias/` al reenviar al servidor interno, sin cambiar el prefijo.
 - La API pública está en `/formularioinfancias/api/`; Django la recibe en
-  `/casainfancias/api/`. `/api/` se conserva para desarrollo.
+  `/formularioinfancias/api/`. `/api/` se conserva para desarrollo.
 - Gunicorn escucha solo en `127.0.0.1:8001`. Nginx recibe las conexiones externas.
 - El frontend compilado usa el origen de la página, no la URL de desarrollo
-  de `frontend/.env`. La compilación predeterminada está destinada al acceso público.
-  Para publicar directamente bajo el prefijo interno, compilar con
-  `npm run build -- --base=/casainfancias/` en una instalación separada.
+  de `frontend/.env`. La misma compilación sirve para el acceso público e interno:
+  ambos usan `/formularioinfancias/`.
 
 Estos archivos son plantillas: todavía hay que configurar el servidor real.
 No se ejecutan migraciones, cambios de esquema ni modificaciones de archivos `.db`.
 
 ### Cambio de prefijo en una instalación existente
 
-El prefijo público es `/formularioinfancias/` y el interno es `/casainfancias/`.
+El prefijo es `/formularioinfancias/`, tanto para el acceso público como interno.
 No cambia la carpeta `/home/rmdelfa/infancias/infancias`, el nombre del servicio
 instalado ni los puertos. No alcanza con modificar la regla de Nginx: después de
 actualizar el código en el servidor hay que recompilar y recopilar los estáticos:
@@ -34,8 +32,8 @@ cd ../backend
 
 Luego reiniciar el servicio Gunicorn existente (por ejemplo,
 `gunicorn-infancias.service` si fue instalado con ese nombre) y actualizar las
-reglas de Nginx que correspondan. El proxy público debe traducir
-`/formularioinfancias/` a `/casainfancias/` al reenviar a `192.168.64.49:7451`,
+reglas de Nginx que correspondan. El proxy público debe conservar
+`/formularioinfancias/` al reenviar a `192.168.64.49:7451`,
 incluidos `assets/` y `api/`. Los enlaces anteriores con `/infancias/` dejan
 de ser las rutas de la aplicación; actualizar marcadores y enlaces compartidos.
 
@@ -43,8 +41,7 @@ de ser las rutas de la aplicación; actualizar marcadores y enlaces compartidos.
 
 1. Ruta confirmada: `/home/rmdelfa/infancias/infancias`; usuario del servicio: `rmdelfa`.
 2. HTTPS termina en el Nginx de **otro equipo**, que debe reenviar a
-   `http://192.168.64.49:7451`, traduciendo `/formularioinfancias/` a
-   `/casainfancias/`. Confirmar su IP de origen
+   `http://192.168.64.49:7451`, conservando `/formularioinfancias/`. Confirmar su IP de origen
    para reemplazar `REEMPLAZAR_IP_PROXY` en la configuración interna al habilitar el
    acceso público. Esto lo coordina el administrador del proxy; no bloquea las
    pruebas internas por IP. Solo se confía
@@ -158,8 +155,7 @@ concurrencia. Los tiempos de espera deben evaluarse con las APIs reales.
    sudo systemctl reload nginx
    ```
 
-El proxy público traduce el prefijo; el Nginx interno conserva `/casainfancias/`
-al reenviar a Gunicorn. No agregar una barra final a
+Ambos proxies conservan `/formularioinfancias/` hasta Gunicorn. No agregar una barra final a
 `proxy_pass http://127.0.0.1:8001`. WhiteNoise sirve los estáticos recopilados.
 Nginx admite cuerpos de hasta 40 MB en total; revisar este límite si se necesitan
 varios adjuntos grandes. No se agrega ningún directorio de archivos privados como
@@ -170,11 +166,11 @@ documentos y otros datos de consulta en logs; restringir igualmente los logs de 
 
 ```bash
 curl -I http://192.168.64.49:7451/
-curl -I http://192.168.64.49:7451/casainfancias/login
+curl -I http://192.168.64.49:7451/formularioinfancias/login
 curl -I https://salud1.dyndns.org/formularioinfancias/login
 ```
 
-La primera respuesta debe redirigir a `/casainfancias/buscar`; las otras deben devolver HTML
+La primera respuesta debe redirigir a `/formularioinfancias/buscar`; las otras deben devolver HTML
 con estado 200. En un navegador, probar el acceso público y recargar una ruta,
 comprobar logo/estilos y verificar que las consultas van a `/formularioinfancias/api/`
 en el mismo origen. Probar autenticación y servicios con cuentas/datos de prueba autorizados.
