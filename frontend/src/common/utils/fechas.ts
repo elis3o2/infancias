@@ -8,7 +8,7 @@ export function esFechaISO(valor: string): boolean {
 }
 
 export function fechaAISO(texto: string): string {
-  const partes = /^(\d{2})-(\d{2})-(\d{4})$/.exec(texto)
+  const partes = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto)
   if (!partes) return ""
   const iso = `${partes[3]}-${partes[2]}-${partes[1]}`
   return esFechaISO(iso) ? iso : ""
@@ -41,6 +41,6 @@ export const formatFechaHora = (valor: string | null | undefined): string => for
 export function validarFechaIngresada(texto: string, max?: string): string {
   if (!texto) return ""
   const iso = fechaAISO(texto)
-  if (!iso) return "Ingresá una fecha válida en formato DD-MM-AAAA."
-  return max && iso > max ? `La fecha no puede ser posterior a ${formatFecha(max)}.` : ""
+  if (!iso) return "Ingresá una fecha válida en formato DD/MM/AAAA."
+  return max && iso > max ? `La fecha no puede ser posterior a ${formatFecha(max).replaceAll("-", "/")}.` : ""
 }

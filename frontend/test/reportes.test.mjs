@@ -96,7 +96,7 @@ test('resumen aclara que intervenciones son comentarios y formulario permite fil
   assert.match(form, /Rechazadas/)
   assert.match(form, /Equipo \/ grupo/)
   assert.doesNotMatch(form, /type="date"/)
-  assert.match(form, /DD-MM-AAAA/)
+  assert.match(form, /DD\/MM\/AAAA/)
   assert.match(form, /Las fechas filtran por creación/)
 })
 

@@ -54,24 +54,24 @@ test('fechas vacías, imposibles o ambiguas no se muestran en otro formato', () 
   assert.equal(formatFecha('2024-02-29'), '29-02-2024')
 })
 
-test('la carga DD-MM-AAAA se convierte a ISO sin cambiar el contrato del backend', () => {
-  assert.equal(fechaAISO('06-11-2026'), '2026-11-06')
-  assert.equal(fechaAISO('29-02-2000'), '2000-02-29')
-  for (const valor of ['29-02-1900', '29-02-2026', '31-04-2026', '1-2-2026', '2026-11-06', '06/11/2026', '06-11-', '00-11-2026']) {
+test('la carga DD/MM/AAAA se convierte a ISO sin cambiar el contrato del backend', () => {
+  assert.equal(fechaAISO('06/11/2026'), '2026-11-06')
+  assert.equal(fechaAISO('29/02/2000'), '2000-02-29')
+  for (const valor of ['29/02/1900', '29/02/2026', '31/04/2026', '1/2/2026', '2026-11-06', '06-11-2026', '06/11/', '00/11/2026']) {
     assert.equal(fechaAISO(valor), '')
-    assert.match(validarFechaIngresada(valor), /DD-MM-AAAA/)
+    assert.match(validarFechaIngresada(valor), /DD\/MM\/AAAA/)
   }
   assert.equal(validarFechaIngresada(''), '')
-  assert.equal(validarFechaIngresada('06-11-2026', '2026-11-06'), '')
-  assert.match(validarFechaIngresada('07-11-2026', '2026-11-06'), /posterior a 06-11-2026/)
+  assert.equal(validarFechaIngresada('06/11/2026', '2026-11-06'), '')
+  assert.match(validarFechaIngresada('07/11/2026', '2026-11-06'), /posterior a 06\/11\/2026/)
 })
 
 test('los campos presentan texto fijo, instrucciones y restricciones en lugar de fechas nativas', () => {
   const html = renderToStaticMarkup(createElement(FechaInput, {
     label: 'Fecha de nacimiento', value: '2012-02-18', onChange: () => {}, required: true,
   }))
-  assert.match(html, /value="18-02-2012"/)
-  assert.match(html, /placeholder="DD-MM-AAAA"/)
+  assert.match(html, /value="18\/02\/2012"/)
+  assert.match(html, /placeholder="DD\/MM\/AAAA"/)
   assert.match(html, /required=""/)
   assert.doesNotMatch(html, /type="date"|value="2012-02-18"/)
   const vacio = renderToStaticMarkup(createElement(FechaInput, { label: 'Desde', value: '', onChange: () => {} }))
