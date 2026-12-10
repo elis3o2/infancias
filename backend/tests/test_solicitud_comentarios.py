@@ -245,18 +245,22 @@ class SolicitudComentariosTests(TestCase):
         self.assertEqual(comentario.usuario_id, self.autor.pk)
 
     @override_settings(ROOT_URLCONF="src.apps.solicitud.urls")
-    def test_listados_incluyen_derivadas_pero_no_otorgan_otras_acciones(self):
+    def test_listados_solo_incluyen_equipo_propio_y_no_otorgan_otras_acciones(self):
         derivada = self._solicitud(equipo=self.territorial)
         pendiente_ajena = self._solicitud(equipo=self.territorial, validado=False)
         rechazada_ajena = self._solicitud(equipo=self.territorial, validado=False, rechazado=True)
         for usuario in (self.autor, self.usuario_entrada):
+            propia = self._solicitud(equipo=usuario.equipo)
             cliente = APIClient()
             cliente.force_authenticate(user=usuario)
             for ruta in ("/solicitud/", "/solicitud/validados/"):
                 respuesta = cliente.get(ruta)
                 self.assertEqual(respuesta.status_code, 200, respuesta.data)
                 ids = {item["id"] for item in respuesta.data}
-                self.assertIn(derivada.pk, ids)
+                esperadas = set(Solicitud.objects.filter(equipo=usuario.equipo).values_list("pk", flat=True))
+                self.assertEqual(ids, esperadas)
+                self.assertIn(propia.pk, ids)
+                self.assertNotIn(derivada.pk, ids)
                 self.assertNotIn(pendiente_ajena.pk, ids)
                 self.assertNotIn(rechazada_ajena.pk, ids)
             for accion, metodo in (("derivar", "put"), ("validar", "put"), ("rechazar", "put"),
@@ -266,6 +270,44 @@ class SolicitudComentariosTests(TestCase):
             self.assertIn(cliente.post(f"/solicitud/{rechazada_ajena.pk}/comentar/", {"comentario": "Texto"}).status_code, (403, 404))
         derivada.refresh_from_db()
         self.assertEqual(derivada.equipo_id, self.territorial.pk)
+
+    @override_settings(ROOT_URLCONF="src.apps.solicitud.urls")
+    def test_listados_filtran_equipo_en_todos_los_estados_y_no_aceptan_suplantarlo(self):
+        propias = {
+            "validada": self._solicitud(equipo=self.entrada),
+            "pendiente": self._solicitud(equipo=self.entrada, validado=False),
+            "rechazada": self._solicitud(equipo=self.entrada, validado=False, rechazado=True),
+        }
+        self._solicitud(equipo=self.territorial)
+        self._solicitud(equipo=self.territorial, validado=False)
+        self._solicitud(equipo=self.territorial, validado=False, rechazado=True)
+        cliente = APIClient()
+        cliente.force_authenticate(user=self.usuario_entrada)
+        for ruta, estados in (
+            ("/solicitud/", propias),
+            ("/solicitud/validados/", ["validada"]),
+            ("/solicitud/sin_validar/", ["pendiente"]),
+            ("/solicitud/rechazados/", ["rechazada"]),
+        ):
+            with self.subTest(ruta=ruta):
+                respuesta = cliente.get(ruta, {"equipo_id": self.territorial.pk})
+                self.assertEqual(respuesta.status_code, 200, respuesta.data)
+                self.assertEqual({item["id"] for item in respuesta.data}, {propias[estado].pk for estado in estados})
+
+    @override_settings(ROOT_URLCONF="src.apps.solicitud.urls")
+    def test_listado_sin_equipo_es_vacio_y_anonimo_no_accede(self):
+        from django.contrib.auth.models import Group
+
+        usuario = Usuario.objects.create(username="sin-equipo")
+        usuario.groups.add(Group.objects.create(name="entrada"))
+        cliente = APIClient()
+        for ruta in ("/solicitud/", "/solicitud/validados/"):
+            with self.subTest(ruta=ruta):
+                cliente.force_authenticate(user=usuario)
+                respuesta = cliente.get(ruta)
+                self.assertEqual(respuesta.status_code, 200, respuesta.data)
+                self.assertEqual(respuesta.data, [])
+                self.assertIn(APIClient().get(ruta).status_code, (401, 403))
 
     @override_settings(ROOT_URLCONF="src.apps.solicitud.urls")
     def test_otros_equipos_no_ganan_acceso_cruzado(self):

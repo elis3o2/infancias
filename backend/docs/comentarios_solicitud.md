@@ -26,7 +26,9 @@ El detalle devuelve el historial ordenado por creación, junto con el nombre
 del autor y el permiso de edición de cada comentario. La interfaz muestra el
 texto como texto plano, conserva saltos de línea e indica cuándo fue editado.
 Si la solicitud sale de admisión, Entrada y Admisión conservan el seguimiento.
-Todas las validadas no rechazadas están disponibles en sus listados y detalles,
+Los listados general, de validadas, pendientes y rechazadas muestran únicamente
+solicitudes del equipo actual del usuario. Sin equipo asignado, el listado queda vacío.
+El detalle de las validadas no rechazadas sigue disponible para el seguimiento,
 sin exigir fechas previas de paso por Entrada o Admisión.
 Solo Admisión puede agregar comentarios y editar los propios. El equipo receptor
 mantiene el historial en solo lectura. Las rechazadas no permiten agregar ni editar.

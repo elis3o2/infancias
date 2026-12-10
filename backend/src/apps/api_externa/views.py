@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import ViewSet
 from rest_framework.decorators import action
 
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from .errores import respuesta_error_servicio as _respuesta_error_servicio
 from .serializers import (
     ConsultaHistoriaClinicaSerializer,
@@ -60,6 +60,9 @@ class HistoriaClinicaAPIView(APIView):
 class GeoDataViewSet(ViewSet):
     """Fachada de sólo lectura para los tres servicios geográficos externos."""
 
+    permission_classes = [AllowAny]
+    # El formulario público también funciona si quedó un token vencido guardado.
+    authentication_classes = []
 
     @action(detail=False, methods=["get"], url_path="features")
     def features(self, request: Request, *args: object, **kwargs: object) -> Response:

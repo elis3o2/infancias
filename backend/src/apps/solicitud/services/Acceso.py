@@ -89,7 +89,8 @@ def puede_ejecutar_accion(usuario, accion: str) -> bool:
 def filtrar_solicitudes_visibles(queryset, usuario, accion: str):
     if not usuario.is_authenticated or not getattr(usuario, "equipo_id", None):
         return queryset.none()
-    seguimiento = {"list", "validados", "retrieve", "comentar", "editar_comentario", "agregar_familiar"}
+    # Los listados siempre corresponden al equipo actual del usuario.
+    seguimiento = {"retrieve", "comentar", "editar_comentario", "agregar_familiar"}
     if accion in seguimiento and puede_seguir_solicitudes(usuario):
         return queryset.filter(Q(equipo_id=usuario.equipo_id) | Q(validado=True, rechazado=False))
     return queryset.filter(equipo_id=usuario.equipo_id)
