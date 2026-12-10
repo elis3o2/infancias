@@ -5,11 +5,11 @@
 - Público: `https://salud1.dyndns.org/formularioinfancias/`.
 - Interno: `http://192.168.64.49:7451/casainfancias/`.
 - La página de inicio pública es `/formularioinfancias/buscar`; la interna es
-  `/casainfancias/buscar`. Cada prefijo redirige a su propia página de inicio.
-  El proxy público puede conservar `/formularioinfancias/` o traducirlo a
-  `/casainfancias/` al reenviar: el navegador siempre conserva la URL pública.
+  `/casainfancias/buscar`. Django recibe únicamente el prefijo interno.
+  El proxy público traduce `/formularioinfancias/` a `/casainfancias/` al
+  reenviar; el navegador conserva la URL pública.
 - La API pública está en `/formularioinfancias/api/`; Django la recibe en
-  `/formularioinfancias/api/`. El acceso interno usa `/casainfancias/api/`.
+  `/casainfancias/api/`. El acceso interno usa `/casainfancias/api/`.
   `/api/` se conserva para desarrollo.
 - Gunicorn escucha solo en `127.0.0.1:8001`. Nginx recibe las conexiones externas.
 - El frontend compilado usa el origen de la página, no la URL de desarrollo
@@ -24,8 +24,7 @@ No se ejecutan migraciones, cambios de esquema ni modificaciones de archivos `.d
 
 ### Cambio de prefijo en una instalación existente
 
-Se admiten `/formularioinfancias/` para el acceso público y `/casainfancias/`
-para el interno. No cambia la carpeta `/home/rmdelfa/infancias/infancias`, el nombre del servicio
+El proxy publica `/formularioinfancias/` y Django atiende `/casainfancias/`. No cambia la carpeta `/home/rmdelfa/infancias/infancias`, el nombre del servicio
 instalado ni los puertos. No alcanza con modificar la regla de Nginx: después de
 actualizar el código en el servidor hay que recompilar y recopilar los estáticos:
 
@@ -38,20 +37,19 @@ cd ../backend
 
 Django prioriza `frontend/dist/index.html` sobre una copia anterior en
 `backend/templates/index.html`; no hace falta copiar el HTML a mano.
-`FrontendStaticFilesMiddleware` sirve la compilación actual desde `frontend/dist`
-bajo ambos prefijos y conserva los archivos anteriores en `backend/staticfiles`.
-Esto evita devolver HTML nuevo cuyo JavaScript aún no fue copiado por
-`collectstatic`. Reiniciar Gunicorn después de compilar para renovar su índice
-de archivos. El HTML de las páginas se entrega sin caché.
+El middleware estándar de WhiteNoise sirve `backend/staticfiles` en
+`/casainfancias/`, como antes del commit `39944db`. Ejecutar `collectstatic`
+después de compilar y reiniciar Gunicorn para renovar su índice de archivos.
+El HTML de las páginas se entrega sin caché.
 
 Luego reiniciar el servicio Gunicorn existente (por ejemplo,
 `gunicorn-infancias.service` si fue instalado con ese nombre) y actualizar las
 reglas de Nginx que correspondan. El proxy público debe reenviar toda la ruta
 `/formularioinfancias/` a `192.168.64.49:7451`, incluidos `assets/` y `api/`.
-Puede conservar ese prefijo o traducirlo a `/casainfancias/` de forma uniforme.
+Debe traducir ese prefijo a `/casainfancias/` de forma uniforme.
 Si hay Nginx delante del acceso interno, debe reenviar `/casainfancias/`,
 incluidos sus estáticos y API. Con Gunicorn directamente
-en el puerto 7451, Django recibe ambas rutas sin una regla de proxy adicional.
+en el puerto 7451, Django recibe `/casainfancias/`.
 Los enlaces anteriores con `/infancias/` dejan
 de ser las rutas de la aplicación; actualizar marcadores y enlaces compartidos.
 
@@ -84,7 +82,7 @@ de recargar Nginx. Esta configuración es una referencia; no se aplicó al proxy
 
 1. Ruta confirmada: `/home/rmdelfa/infancias/infancias`; usuario del servicio: `rmdelfa`.
 2. HTTPS termina en el Nginx de **otro equipo**, que debe reenviar a
-   `http://192.168.64.49:7451`, conservando `/formularioinfancias/`. Confirmar su IP de origen
+   `http://192.168.64.49:7451/casainfancias/`. Confirmar su IP de origen
    para reemplazar `REEMPLAZAR_IP_PROXY` en la configuración interna al habilitar el
    acceso público. Esto lo coordina el administrador del proxy; no bloquea las
    pruebas internas por IP. Solo se confía
@@ -198,9 +196,8 @@ concurrencia. Los tiempos de espera deben evaluarse con las APIs reales.
    sudo systemctl reload nginx
    ```
 
-Las plantillas conservan `/formularioinfancias/` hasta Gunicorn; la traducción
-explícita a `/casainfancias/` del ejemplo anterior también está admitida.
-El middleware de WhiteNoise sirve los estáticos bajo ambos prefijos.
+El proxy público traduce `/formularioinfancias/` a `/casainfancias/`, como
+en el ejemplo anterior. WhiteNoise sirve los estáticos bajo el prefijo interno.
 Nginx admite cuerpos de hasta 40 MB en total; revisar este límite si se necesitan
 varios adjuntos grandes. No se agrega ningún directorio de archivos privados como
 contenido público. No se registran accesos de esta ubicación para evitar guardar
@@ -214,7 +211,7 @@ curl -I http://192.168.64.49:7451/casainfancias/buscar
 curl -I https://salud1.dyndns.org/formularioinfancias/login
 ```
 
-La primera respuesta debe redirigir a `/formularioinfancias/buscar`; las otras deben devolver HTML
+La primera respuesta debe redirigir a `/casainfancias/buscar`; las otras deben devolver HTML
 con estado 200. En un navegador, probar el acceso público y recargar una ruta,
 comprobar logo/estilos y verificar que las consultas van a `/formularioinfancias/api/`
 en el acceso público y a `/casainfancias/api/` en el interno, siempre en el mismo origen. Probar autenticación y servicios con cuentas/datos de prueba autorizados.

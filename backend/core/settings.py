@@ -32,7 +32,7 @@ USE_I18N = True
 # STATIC (VITE + WHITENOISE)
 # --------------------------------------------------
 
-STATIC_URL = "/formularioinfancias/"
+STATIC_URL = "/casainfancias/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 FRONTEND_DIST = BASE_DIR.parent / "frontend" / "dist"
 
@@ -92,7 +92,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "core.middleware.FrontendStaticFilesMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
