@@ -6,16 +6,18 @@
 - Interno: `http://192.168.64.49:7451/casainfancias/`.
 - La página de inicio pública es `/formularioinfancias/buscar`; la interna es
   `/casainfancias/buscar`. Cada prefijo redirige a su propia página de inicio.
-  El proxy público conserva `/formularioinfancias/` al reenviar al servidor interno.
+  El proxy público puede conservar `/formularioinfancias/` o traducirlo a
+  `/casainfancias/` al reenviar: el navegador siempre conserva la URL pública.
 - La API pública está en `/formularioinfancias/api/`; Django la recibe en
   `/formularioinfancias/api/`. El acceso interno usa `/casainfancias/api/`.
   `/api/` se conserva para desarrollo.
 - Gunicorn escucha solo en `127.0.0.1:8001`. Nginx recibe las conexiones externas.
 - El frontend compilado usa el origen de la página, no la URL de desarrollo
   de `frontend/.env`. La misma compilación sirve para el acceso público e interno:
-  la navegación, la API y la vuelta al login usan el prefijo de entrada.
-  Los archivos compilados y las imágenes se sirven en `/formularioinfancias/`
-  en ambos accesos, desde el mismo servidor (también en el origen interno).
+  la navegación, la API, los archivos compilados, las imágenes y la vuelta al
+  login usan `/formularioinfancias/` afuera y `/casainfancias/` adentro.
+  Vite genera rutas relativas y el HTML fija su base desde la URL del navegador
+  antes de cargar el primer archivo, también al recargar rutas profundas.
 
 Estos archivos son plantillas: todavía hay que configurar el servidor real.
 No se ejecutan migraciones, cambios de esquema ni modificaciones de archivos `.db`.
@@ -36,17 +38,47 @@ cd ../backend
 
 Django prioriza `frontend/dist/index.html` sobre una copia anterior en
 `backend/templates/index.html`; no hace falta copiar el HTML a mano.
+`FrontendStaticFilesMiddleware` sirve la compilación actual desde `frontend/dist`
+bajo ambos prefijos y conserva los archivos anteriores en `backend/staticfiles`.
+Esto evita devolver HTML nuevo cuyo JavaScript aún no fue copiado por
+`collectstatic`. Reiniciar Gunicorn después de compilar para renovar su índice
+de archivos. El HTML de las páginas se entrega sin caché.
 
 Luego reiniciar el servicio Gunicorn existente (por ejemplo,
 `gunicorn-infancias.service` si fue instalado con ese nombre) y actualizar las
-reglas de Nginx que correspondan. El proxy público debe conservar
-`/formularioinfancias/` al reenviar a `192.168.64.49:7451`,
-incluidos `assets/` y `api/`. Si hay Nginx delante del acceso interno, debe
-reenviar también `/casainfancias/` sin quitar ni cambiar el prefijo, y mantener
-`/formularioinfancias/` disponible para los estáticos. Con Gunicorn directamente
+reglas de Nginx que correspondan. El proxy público debe reenviar toda la ruta
+`/formularioinfancias/` a `192.168.64.49:7451`, incluidos `assets/` y `api/`.
+Puede conservar ese prefijo o traducirlo a `/casainfancias/` de forma uniforme.
+Si hay Nginx delante del acceso interno, debe reenviar `/casainfancias/`,
+incluidos sus estáticos y API. Con Gunicorn directamente
 en el puerto 7451, Django recibe ambas rutas sin una regla de proxy adicional.
 Los enlaces anteriores con `/infancias/` dejan
 de ser las rutas de la aplicación; actualizar marcadores y enlaces compartidos.
+
+### Si un archivo JavaScript devuelve 404
+
+El HTML y sus archivos con hash deben pertenecer a la misma compilación. No copiar
+solo `index.html`. Actualizar el código, ejecutar `npm run build`, recopilar los
+estáticos y reiniciar `gunicorn-infancias`. Recargar la página para pedir el hash
+nuevo; no reutilizar el nombre del archivo de una compilación anterior.
+
+Si el archivo funciona al consultar directamente Gunicorn pero devuelve 404 por
+HTTPS, revisar el proxy. La ubicación pública debe reenviar también `assets/`;
+una regla global de Nginx para `.js` o `.css` no debe interceptarla. Por ejemplo,
+dentro del bloque HTTPS existente, para traducir el prefijo público al interno:
+
+```nginx
+location ^~ /formularioinfancias/ {
+    proxy_pass http://192.168.64.49:7451/casainfancias/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+Reemplazar la ubicación existente correspondiente, sin duplicarla ni modificar
+los certificados u otras aplicaciones del servidor. Validar con `nginx -t` antes
+de recargar Nginx. Esta configuración es una referencia; no se aplicó al proxy real.
 
 ## Antes de publicar
 
@@ -166,8 +198,9 @@ concurrencia. Los tiempos de espera deben evaluarse con las APIs reales.
    sudo systemctl reload nginx
    ```
 
-Ambos proxies conservan `/formularioinfancias/` hasta Gunicorn. No agregar una barra final a
-`proxy_pass http://127.0.0.1:8001`. WhiteNoise sirve los estáticos recopilados.
+Las plantillas conservan `/formularioinfancias/` hasta Gunicorn; la traducción
+explícita a `/casainfancias/` del ejemplo anterior también está admitida.
+El middleware de WhiteNoise sirve los estáticos bajo ambos prefijos.
 Nginx admite cuerpos de hasta 40 MB en total; revisar este límite si se necesitan
 varios adjuntos grandes. No se agrega ningún directorio de archivos privados como
 contenido público. No se registran accesos de esta ubicación para evitar guardar

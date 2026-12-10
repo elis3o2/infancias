@@ -1,5 +1,6 @@
 import { AppBar, Toolbar, Box, Typography } from "@mui/material"
 import { useNavigate } from "react-router-dom"
+import { APP_BASE_PATH } from "../appBasePath"
 
 export const Header = () => {
   const navigate = useNavigate();
@@ -14,7 +15,7 @@ export const Header = () => {
       <Toolbar variant="dense" sx={{ minHeight: 56, py: 1, gap: 1.5 }}>
       <Box
         component="img"
-        src={`${import.meta.env.BASE_URL}azul.png`}
+        src={`${APP_BASE_PATH}azul.png`}
         alt="Municipalidad de Rosario"
         onClick={() => navigate("/solicitud/")}
         sx={{

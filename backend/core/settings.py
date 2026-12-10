@@ -34,9 +34,10 @@ USE_I18N = True
 
 STATIC_URL = "/formularioinfancias/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+FRONTEND_DIST = BASE_DIR.parent / "frontend" / "dist"
 
 STATICFILES_DIRS = [
-    BASE_DIR.parent / "frontend" / "dist",
+    FRONTEND_DIST,
 ]
 
 STORAGES = {
@@ -53,7 +54,7 @@ TEMPLATES = [
         "BACKEND": "django.template.backends.django.DjangoTemplates",
         "DIRS": [
             # Priorizar el HTML de la compilación actual sobre copias antiguas.
-            BASE_DIR.parent / "frontend" / "dist",
+            FRONTEND_DIST,
             BASE_DIR / "templates",
         ],
         "APP_DIRS": True,
@@ -91,7 +92,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",  # 🔥 obligatorio
+    "core.middleware.FrontendStaticFilesMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
