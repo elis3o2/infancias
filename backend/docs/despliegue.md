@@ -3,23 +3,27 @@
 ## Direcciones y alcance
 
 - Público: `https://salud1.dyndns.org/formularioinfancias/`.
-- Interno: `http://192.168.64.49:7451/formularioinfancias/`.
-- La página de inicio es `/formularioinfancias/buscar`. El proxy conserva
-  `/formularioinfancias/` al reenviar al servidor interno, sin cambiar el prefijo.
+- Interno: `http://192.168.64.49:7451/casainfancias/`.
+- La página de inicio pública es `/formularioinfancias/buscar`; la interna es
+  `/casainfancias/buscar`. Cada prefijo redirige a su propia página de inicio.
+  El proxy público conserva `/formularioinfancias/` al reenviar al servidor interno.
 - La API pública está en `/formularioinfancias/api/`; Django la recibe en
-  `/formularioinfancias/api/`. `/api/` se conserva para desarrollo.
+  `/formularioinfancias/api/`. El acceso interno usa `/casainfancias/api/`.
+  `/api/` se conserva para desarrollo.
 - Gunicorn escucha solo en `127.0.0.1:8001`. Nginx recibe las conexiones externas.
 - El frontend compilado usa el origen de la página, no la URL de desarrollo
   de `frontend/.env`. La misma compilación sirve para el acceso público e interno:
-  ambos usan `/formularioinfancias/`.
+  la navegación, la API y la vuelta al login usan el prefijo de entrada.
+  Los archivos compilados y las imágenes se sirven en `/formularioinfancias/`
+  en ambos accesos, desde el mismo servidor (también en el origen interno).
 
 Estos archivos son plantillas: todavía hay que configurar el servidor real.
 No se ejecutan migraciones, cambios de esquema ni modificaciones de archivos `.db`.
 
 ### Cambio de prefijo en una instalación existente
 
-El prefijo es `/formularioinfancias/`, tanto para el acceso público como interno.
-No cambia la carpeta `/home/rmdelfa/infancias/infancias`, el nombre del servicio
+Se admiten `/formularioinfancias/` para el acceso público y `/casainfancias/`
+para el interno. No cambia la carpeta `/home/rmdelfa/infancias/infancias`, el nombre del servicio
 instalado ni los puertos. No alcanza con modificar la regla de Nginx: después de
 actualizar el código en el servidor hay que recompilar y recopilar los estáticos:
 
@@ -30,11 +34,18 @@ cd ../backend
 ../env/bin/python manage.py collectstatic --noinput
 ```
 
+Django prioriza `frontend/dist/index.html` sobre una copia anterior en
+`backend/templates/index.html`; no hace falta copiar el HTML a mano.
+
 Luego reiniciar el servicio Gunicorn existente (por ejemplo,
 `gunicorn-infancias.service` si fue instalado con ese nombre) y actualizar las
 reglas de Nginx que correspondan. El proxy público debe conservar
 `/formularioinfancias/` al reenviar a `192.168.64.49:7451`,
-incluidos `assets/` y `api/`. Los enlaces anteriores con `/infancias/` dejan
+incluidos `assets/` y `api/`. Si hay Nginx delante del acceso interno, debe
+reenviar también `/casainfancias/` sin quitar ni cambiar el prefijo, y mantener
+`/formularioinfancias/` disponible para los estáticos. Con Gunicorn directamente
+en el puerto 7451, Django recibe ambas rutas sin una regla de proxy adicional.
+Los enlaces anteriores con `/infancias/` dejan
 de ser las rutas de la aplicación; actualizar marcadores y enlaces compartidos.
 
 ## Antes de publicar
@@ -166,14 +177,14 @@ documentos y otros datos de consulta en logs; restringir igualmente los logs de 
 
 ```bash
 curl -I http://192.168.64.49:7451/
-curl -I http://192.168.64.49:7451/formularioinfancias/login
+curl -I http://192.168.64.49:7451/casainfancias/buscar
 curl -I https://salud1.dyndns.org/formularioinfancias/login
 ```
 
 La primera respuesta debe redirigir a `/formularioinfancias/buscar`; las otras deben devolver HTML
 con estado 200. En un navegador, probar el acceso público y recargar una ruta,
 comprobar logo/estilos y verificar que las consultas van a `/formularioinfancias/api/`
-en el mismo origen. Probar autenticación y servicios con cuentas/datos de prueba autorizados.
+en el acceso público y a `/casainfancias/api/` en el interno, siempre en el mismo origen. Probar autenticación y servicios con cuentas/datos de prueba autorizados.
 No asumir que una página que carga implica que MySQL, LDAP, correo y las APIs funcionan.
 
 En cada actualización: conservar una copia de la versión anterior, instalar dependencias,

@@ -1,6 +1,7 @@
 import axios from 'axios'
 import type { AxiosInstance, AxiosRequestConfig, AxiosError, AxiosResponse } from 'axios'
 import { readStoredTokens, storeTokens, clearTokens } from "@/common/session"
+import { APP_BASE_PATH } from "../appBasePath"
 
 interface RetryableRequestConfig extends AxiosRequestConfig {
   _retry?: boolean;
@@ -12,7 +13,7 @@ interface QueueItem {
 }
 
 const baseUrl = import.meta.env.PROD
-  ? `${import.meta.env.BASE_URL}api/`
+  ? `${APP_BASE_PATH}api/`
   : import.meta.env.VITE_API_BASE_URL;
 
 const axiosClient: AxiosInstance = axios.create({
@@ -89,7 +90,7 @@ axiosClient.interceptors.response.use(
         return axiosClient(orig);
       } catch (refreshError) {
         clearTokens();
-        window.location.href = `${import.meta.env.BASE_URL}login/`;
+        window.location.href = `${APP_BASE_PATH}login/`;
         queue.forEach((p) => p.rej(refreshError));
         queue = [];
         return Promise.reject(refreshError);

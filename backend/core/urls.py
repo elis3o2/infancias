@@ -13,7 +13,10 @@ urlpatterns = [
     path("", RedirectView.as_view(url="/formularioinfancias/buscar", permanent=False)),
     path("api/", include(api_patterns)),
     path("formularioinfancias/api/", include((api_patterns, "infancias_api"))),
+    path("casainfancias/api/", include((api_patterns, "casainfancias_api"))),
+    path("casainfancias", RedirectView.as_view(url="/casainfancias/buscar", permanent=False)),
+    path("casainfancias/", RedirectView.as_view(url="/casainfancias/buscar", permanent=False)),
     path("formularioinfancias", RedirectView.as_view(url="/formularioinfancias/buscar", permanent=False)),
     path("formularioinfancias/", RedirectView.as_view(url="/formularioinfancias/buscar", permanent=False)),
-    re_path(r"^formularioinfancias/(?!(?:api|assets)(?:/|$))[^.]*$", frontend),
+    re_path(r"^(?:formularioinfancias|casainfancias)/(?!(?:api|assets)(?:/|$))[^.]*$", frontend),
 ]

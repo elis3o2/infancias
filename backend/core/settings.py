@@ -52,8 +52,9 @@ TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
         "DIRS": [
+            # Priorizar el HTML de la compilación actual sobre copias antiguas.
+            BASE_DIR.parent / "frontend" / "dist",
             BASE_DIR / "templates",
-            BASE_DIR.parent / "frontend" / "dist", # <--- Añade esto
         ],
         "APP_DIRS": True,
         "OPTIONS": {
