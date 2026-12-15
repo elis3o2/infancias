@@ -12,9 +12,7 @@ interface QueueItem {
   rej: (error: unknown) => void;
 }
 
-const baseUrl = import.meta.env.PROD
-  ? `${APP_BASE_PATH}api/`
-  : import.meta.env.VITE_API_BASE_URL;
+const baseUrl = `${APP_BASE_PATH}api/`;
 
 const axiosClient: AxiosInstance = axios.create({
   baseURL: baseUrl,

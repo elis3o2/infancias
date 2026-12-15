@@ -112,7 +112,13 @@ Los imports exclusivamente de tipos no forman parte del grafo de ejecución.
 Las pruebas funcionales pueden acceder a archivos internos para verificar reglas
 concretas sin convertirlas en parte de la interfaz pública de producción.
 
-La compilación y Django usan `/formularioinfancias/`, tanto en el acceso público
-como interno. El proxy conserva ese prefijo. Se mantienen las rutas
+Vite (desarrollo y compilación) y Django usan únicamente `/formularioinfancias/`,
+tanto en el acceso público como interno. El proxy conserva ese prefijo.
+En desarrollo se accede a `http://localhost:5173/formularioinfancias/`.
+El navegador solicita la API al mismo origen, en `/formularioinfancias/api/`,
+y Vite reenvía las peticiones al backend conservando el prefijo. El destino se
+configura con `API_PROXY_TARGET` en `frontend/.env` y, por defecto, es
+`http://127.0.0.1:8000`. Django redirige la raíz directamente a
+`/formularioinfancias/buscar`. Se mantienen las rutas
 `/buscar`, `/login`, `/solicitud`, `/validar/:id`, `/historial`, `/historial/:id`
 y `/reportes`.
