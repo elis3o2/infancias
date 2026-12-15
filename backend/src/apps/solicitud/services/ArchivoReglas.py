@@ -49,17 +49,3 @@ def validar_archivos(archivos):
         raise ValidationError(
             {"archivos": "El total de archivos no puede superar los 30 MB."}
         )
-
-
-def guardar_archivos(solicitud: Solicitud, archivos: list[UploadedFile]) -> None:
-    for archivo in archivos:
-        Archivo.objects.create(
-            solicitud=solicitud, nombre=Path(archivo.name).name,
-            tipo_mime=archivo.content_type, contenido=archivo.read(),
-        )
-
-
-def archivos_visibles(usuario):
-    if not getattr(usuario, "equipo_id", None):
-        return Archivo.objects.none()
-    return Archivo.objects.filter(solicitud__equipo_id=usuario.equipo_id)

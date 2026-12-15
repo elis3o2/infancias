@@ -79,10 +79,7 @@ class DomicilioSerializer(serializers.ModelSerializer):
         required=True,
     )
 
-    domicilio_validado = DomicilioValidadoSerializer(
-        required=False,
-        allow_null=True,
-    )
+    domicilio_validado = DomicilioValidadoSerializer(required=False, allow_null=True)
 
     class Meta:
         model = Domicilio

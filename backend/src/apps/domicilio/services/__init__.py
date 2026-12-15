@@ -2,11 +2,10 @@
 
 from .Domicilio import crear_domicilio
 from .Institucion import crear_institucion
-from .Geografia import crear_domicilio_validado, obtener_direccion
+from .Geografia import crear_domicilio_validado
 
 __all__ = [
     "crear_domicilio",
     "crear_institucion",
     "crear_domicilio_validado",
-    "obtener_direccion",
 ]

@@ -23,8 +23,8 @@ export type APIGeo2 = {
     vecinal: {id: number, nombre: string}
     barrio: {id: number, nombre: string}
     seccional_policial: {id: number, nombre: string}
-    fraccion_sensal: number 
-    radio_sensal: number 
+    fraccion_censal: number | null
+    radio_censal: number | null
     identidad_barrial: {id: number, nombre: string}
     localidad: string
     puntoX: number 

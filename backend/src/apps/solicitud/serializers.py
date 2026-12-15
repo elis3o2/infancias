@@ -14,9 +14,9 @@ from src.apps.persona.serializers import (
 )
 from src.apps.domicilio.models import Institucion
 from src.apps.domicilio.serializers import DomicilioSerializer, InstitucionSerializer
+from src.permissions import is_admision, is_entrada
 from .services import (
-    familiares_validados_solicitud, legajos_solicitud, puede_agregar_familiares,
-    puede_comentar_solicitud, puede_editar_comentario, puede_gestionar_admision,
+    familiares_validados_solicitud, legajos_solicitud,
     relaciones_solicitud, titulo_solicitud, validar_relaciones_formulario,
 )
 
@@ -54,7 +54,12 @@ class SolicitudComentarioSerializer(serializers.ModelSerializer):
 
     def get_puede_editar(self, obj):
         request = self.context.get("request")
-        return puede_editar_comentario(obj, request.user if request else None)
+        return bool(
+            request and is_admision(request.user)
+            and obj.usuario_id == request.user.pk
+            and obj.solicitud.equipo_id == request.user.equipo_id
+            and obj.solicitud.validado and not obj.solicitud.rechazado
+        )
 
 
 class SolicitudListSerializer(serializers.ModelSerializer):
@@ -129,12 +134,6 @@ class SolicitudCreateSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
-        campos_anteriores = {"familiares", "referencias_instituciones_data"} & self.initial_data.keys()
-        if campos_anteriores:
-            raise serializers.ValidationError({
-                campo: "Este campo debe enviarse dentro del adolescente, no de la solicitud."
-                for campo in sorted(campos_anteriores)
-            })
         if "institucion" in self.initial_data and "id_institucion" in self.initial_data:
             raise serializers.ValidationError({
                 "institucion": "Envíe institucion o id_institucion, no ambos."
@@ -157,10 +156,7 @@ class SolicitudReadSerializer(serializers.ModelSerializer):
     relaciones_adolescentes = serializers.SerializerMethodField()
     institucion = InstitucionSerializer(read_only=True)
     motivo = MotivoSolicitudSerializer(read_only=True)
-    archivos = ArchivoSerializer(
-        many=True,
-        read_only=True,
-    )
+    archivos = ArchivoSerializer(many=True, read_only=True)
     equipo = EquipoSerializer(read_only=True)
 
     class Meta:
@@ -191,7 +187,11 @@ class SolicitudReadSerializer(serializers.ModelSerializer):
 
     def get_puede_comentar(self, obj):
         request = self.context.get("request")
-        return puede_comentar_solicitud(obj, request.user if request else None)
+        return bool(
+            request and is_admision(request.user)
+            and obj.equipo_id == request.user.equipo_id
+            and obj.validado and not obj.rechazado
+        )
 
     def get_relaciones_adolescentes(self, obj):
         return RelacionAdolescenteSerializer(relaciones_solicitud(obj), many=True).data
@@ -212,11 +212,14 @@ class SolicitudValReadSerializer(SolicitudReadSerializer):
 
     def get_puede_agregar_personas(self, obj):
         request = self.context.get("request")
-        return puede_gestionar_admision(obj, request.user if request else None)
+        return bool(
+            request and (is_entrada(request.user) or is_admision(request.user))
+            and obj.equipo_id == request.user.equipo_id
+            and obj.validado and not obj.rechazado
+        )
 
     def get_puede_agregar_familiares(self, obj):
-        request = self.context.get("request")
-        return puede_agregar_familiares(obj, request.user if request else None)
+        return self.get_puede_agregar_personas(obj)
 
 
 class SolicitudValidateSerializer(serializers.Serializer):
@@ -242,12 +245,8 @@ class SolicitudValidateSerializer(serializers.Serializer):
 class FamiliarAdmisionSerializer(serializers.Serializer):
     id_adolescente = serializers.IntegerField(min_value=1)
     persona = PersonaValidateSerializer()
-    id_vinculo = serializers.PrimaryKeyRelatedField(
-        queryset=VINCULOS_FAMILIARES, source="vinculo",
-    )
-    telefono = serializers.CharField(
-        max_length=16, required=False, allow_blank=True, allow_null=True,
-    )
+    id_vinculo = serializers.PrimaryKeyRelatedField(queryset=VINCULOS_FAMILIARES, source="vinculo")
+    telefono = serializers.CharField(max_length=16, required=False, allow_blank=True, allow_null=True)
     domicilio = DomicilioSerializer(required=False, allow_null=True)
 
 
@@ -264,7 +263,7 @@ class FiltrosReporteSerializer(serializers.Serializer):
     desde = serializers.DateField(required=False)
     hasta = serializers.DateField(required=False)
     equipo = serializers.RegexField(r"^(?:[1-9][0-9]*|rechazadas)$", required=False, max_length=10)
-    solicitud = serializers.IntegerField(required=False, min_value=1, max_value=2147483647)
+    solicitud = serializers.IntegerField(required=False)
     estado = serializers.ChoiceField(choices=["pendiente", "validada", "rechazada"], required=False)
 
     def validate_equipo(self, valor):
@@ -317,8 +316,3 @@ class SolicitudDerivarSerializer(serializers.Serializer):
     equipo_id = serializers.IntegerField(min_value=1, max_value=2147483647, error_messages={
         "required": "El ID del equipo es requerido para derivar.",
     })
-
-
-class FiltrosSolicitudesSerializer(serializers.Serializer):
-    desde = serializers.DateField(required=False)
-    hasta = serializers.DateField(required=False)

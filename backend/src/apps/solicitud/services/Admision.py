@@ -1,6 +1,6 @@
 from django.db import transaction
 from django.db.models import Q
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import ValidationError
 
 from src.apps.persona.models import Adolescente, Familiar, RelacionAdolescente
 from src.apps.persona.services import (
@@ -8,14 +8,6 @@ from src.apps.persona.services import (
     validar_adolescente, validar_familiar,
 )
 from ..models import Solicitud
-from .Acceso import puede_agregar_familiares, puede_gestionar_admision
-
-
-def _solicitud_en_admision(solicitud: Solicitud, usuario) -> Solicitud:
-    solicitud = Solicitud.objects.select_for_update().get(pk=solicitud.pk)
-    if not puede_gestionar_admision(solicitud, usuario):
-        raise PermissionDenied("Solo se pueden agregar personas a solicitudes validadas que estén en admisión.")
-    return solicitud
 
 
 def _adolescente_vinculado(solicitud: Solicitud, adolescente_id: int) -> Adolescente:
@@ -34,8 +26,6 @@ def _identidad(datos: dict) -> Q:
 @transaction.atomic
 def agregar_familiar(solicitud: Solicitud, usuario, datos: dict) -> Solicitud:
     solicitud = Solicitud.objects.select_for_update().get(pk=solicitud.pk)
-    if not puede_agregar_familiares(solicitud, usuario):
-        raise PermissionDenied("Solo Entrada y Admisión pueden agregar familiares a solicitudes validadas y no rechazadas.")
     adolescente = _adolescente_vinculado(solicitud, datos["id_adolescente"])
     if adolescente.familiares.filter(_identidad(datos["persona"])).exists():
         raise ValidationError({"persona": "El familiar ya está vinculado a este adolescente."})
@@ -46,7 +36,7 @@ def agregar_familiar(solicitud: Solicitud, usuario, datos: dict) -> Solicitud:
 
 @transaction.atomic
 def agregar_adolescente(solicitud: Solicitud, usuario, datos: dict) -> Solicitud:
-    solicitud = _solicitud_en_admision(solicitud, usuario)
+    solicitud = Solicitud.objects.select_for_update().get(pk=solicitud.pk)
     vinculado = _adolescente_vinculado(solicitud, datos["id_adolescente"])
     if solicitud.adolescentes.filter(_identidad(datos["persona"])).exists():
         raise ValidationError({"persona": "El adolescente ya pertenece a esta solicitud."})

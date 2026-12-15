@@ -11,6 +11,7 @@ class MotivoSolicitud(models.Model):
     class Meta:
         managed = False
         db_table = 'motivo_solicitud'
+        ordering = ["nombre"]
 
 
 class Solicitud(models.Model):

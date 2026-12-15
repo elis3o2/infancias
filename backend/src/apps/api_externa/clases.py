@@ -235,8 +235,8 @@ class DireccionGeografica(TypedDict):
     vecinal: DivisionAdministrativa | None
     barrio: DivisionAdministrativa | None
     seccional_policial: DivisionAdministrativa | None
-    fraccion_sensal: int | None
-    radio_sensal: int | None
+    fraccion_censal: int | None
+    radio_censal: int | None
     zona_notificacion: int | None
     identidad_barrial: DivisionAdministrativa | None
     localidad: JsonValue

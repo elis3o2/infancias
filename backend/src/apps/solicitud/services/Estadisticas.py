@@ -51,12 +51,6 @@ def total(queryset, ahora):
     return contar_por_equipo(queryset)
 
 
-ESTADISTICAS = {
-    "creada_semana": creadas_semana,
-    "creada_mes": creadas_mes,
-    "total": total,
-}
-
 
 def generar_reporte(queryset):
     ahora = timezone.now()
@@ -64,6 +58,7 @@ def generar_reporte(queryset):
         ahora = timezone.localtime(ahora)
 
     return {
-        nombre: funcion(queryset, ahora)
-        for nombre, funcion in ESTADISTICAS.items()
+        "creada_semana": creadas_semana(queryset, ahora),
+        "creada_mes": creadas_mes(queryset, ahora),
+        "total": total(queryset, ahora),
     }

@@ -79,8 +79,8 @@ def normalizar_direccion_geo(data: JsonObject) -> DireccionGeografica:
         "vecinal": None,
         "barrio": None,
         "seccional_policial": None,
-        "fraccion_sensal": None,
-        "radio_sensal": None,
+        "fraccion_censal": None,
+        "radio_censal": None,
         "zona_notificacion": None,
         "identidad_barrial": None,
         "localidad": data.get("localidad"),
@@ -122,9 +122,9 @@ def normalizar_direccion_geo(data: JsonObject) -> DireccionGeografica:
                 "nombre": division.get("valor"),
             }
         elif tipo == "Fracción Censal":
-            resultado["fraccion_sensal"] = codigo
+            resultado["fraccion_censal"] = codigo
         elif tipo == "Radio Censal":
-            resultado["radio_sensal"] = codigo
+            resultado["radio_censal"] = codigo
     return resultado
 
 

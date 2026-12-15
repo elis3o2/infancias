@@ -16,15 +16,15 @@ from .models import MotivoSolicitud, Solicitud
 from .permissions import SolicitudPermission
 from .serializers import (
     AdolescenteAdmisionSerializer, ArchivoSerializer, FamiliarAdmisionSerializer,
-    FiltrosReporteSerializer, FiltrosSolicitudesSerializer, MotivoSolicitudSerializer,
+    FiltrosReporteSerializer, MotivoSolicitudSerializer,
     SolicitudComentarioSerializer, SolicitudCreateSerializer, SolicitudDerivarSerializer,
     SolicitudListSerializer, SolicitudReadSerializer, SolicitudRechazarSerializer,
     SolicitudReporteSerializer, SolicitudValidateSerializer, SolicitudValReadSerializer,
 )
 from .services import (
-    agregar_adolescente, agregar_familiar, archivos_visibles, crear_comentario,
+    agregar_adolescente, agregar_familiar, crear_comentario,
     crear_solicitud, derivar_solicitud, editar_comentario, generar_reporte,
-    obtener_reporte_solicitudes, obtener_solicitudes, rechazar_solicitud,
+    obtener_reporte_solicitudes, rechazar_solicitud,
     validar_archivos, validar_solicitud,
 )
 from .utils import normalizar_campos_json
@@ -52,15 +52,9 @@ class SolicitudViewSet(viewsets.ModelViewSet):
         return SolicitudReadSerializer
 
     def get_queryset(self):
-        filtros = FiltrosSolicitudesSerializer(data={
-            campo: self.request.query_params[campo]
-            for campo in ("desde", "hasta") if self.request.query_params.get(campo)
-        })
-        filtros.is_valid(raise_exception=True)
-        return obtener_solicitudes(
-            super().get_queryset(), self.request.user, self.action,
-            **filtros.validated_data,
-        )
+
+        return Solicitud.objects.all().filter(equipo_id=self.request.user.equipo_id)
+        
 
     def retrieve(self, request, *args, **kwargs):
         solicitud = self.get_object()
@@ -243,9 +237,6 @@ class SolicitudViewSet(viewsets.ModelViewSet):
 class ArchivoViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = ArchivoSerializer
     permission_classes = [IsAuthenticated]
-
-    def get_queryset(self):
-        return archivos_visibles(self.request.user)
 
     @action(detail=True, methods=["get"])
     def descargar(self, request, pk=None):

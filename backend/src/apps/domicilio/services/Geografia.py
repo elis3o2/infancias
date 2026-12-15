@@ -71,17 +71,3 @@ def crear_domicilio_validado(datos: dict) -> DomicilioValidado:
         puntoX=informacion_geo.get("puntoX"),
         puntoY=informacion_geo.get("puntoY"),
     )
-
-
-def obtener_direccion(codigo_calle: int, altura: int, bis: bool, letra: str | None = None) -> dict:
-    """Compatibilidad para llamados antiguos del módulo domicilio."""
-    try:
-        return obtener_direccion_geo(
-            codigo_calle=codigo_calle,
-            altura=altura,
-            bis=bis,
-            letra=letra,
-        )
-    except ServicioExternoError as exc:
-        logger.warning("No fue posible consultar API_GEO2: %s", exc)
-        return {}

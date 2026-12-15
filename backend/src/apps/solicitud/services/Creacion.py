@@ -9,7 +9,6 @@ from src.apps.domicilio.models import Institucion
 from src.apps.domicilio.services import crear_institucion
 from ..models import Solicitud
 from ..constantes import ID_ENTRADA
-from .ArchivoReglas import guardar_archivos
 from .Notificaciones import programar_confirmacion
 
 
@@ -66,6 +65,11 @@ def crear_solicitud(datos_solicitud: dict, archivos: list[UploadedFile] | None =
             vinculo=relacion_data["vinculo"],
         )
 
-    guardar_archivos(solicitud, archivos or [])
+    for archivo in archivos:
+        Archivo.objects.create(
+            solicitud=solicitud, nombre=Path(archivo.name).name,
+            tipo_mime=archivo.content_type, contenido=archivo.read(),
+        )
+        
     programar_confirmacion(solicitud)
     return solicitud
