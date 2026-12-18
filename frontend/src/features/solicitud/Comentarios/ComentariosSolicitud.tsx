@@ -29,10 +29,7 @@ export function ComentariosSolicitud({ solicitudId, iniciales, puedeComentar }: 
       <Stack spacing={2}>
         <Stack spacing={0.5}>
           <Typography variant="h6">Registro de situaciones</Typography>
-          <Typography variant="body2" color="text.secondary">
-            {puedeComentar ? "Admisión puede registrar situaciones incluso después de derivar la solicitud. Solo podés editar los comentarios que escribiste vos."
-              : "Historial de situaciones registradas en la solicitud. Solo lectura."}
-          </Typography>
+
         </Stack>
         {comentarios.length === 0 && <Typography variant="body2" color="text.secondary">Todavía no hay comentarios.</Typography>}
         {comentarios.map((comentario) => <ComentarioItem key={comentario.id} comentario={comentario}

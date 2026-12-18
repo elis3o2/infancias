@@ -79,10 +79,14 @@ export function FamiliarRevisionCard({ revision, resultado, busquedaRealizada, o
       )}
       {familiar ? (
         <Box component="fieldset" disabled={Boolean(identidadIncompleta && historias.cargando)} sx={{ border: 0, p: 0, m: 0, minWidth: 0 }}>
-        <ValidarFamiliarDatos familiar={familiar} estado={revision.estado}
+        
+        <ValidarFamiliarDatos 
+          familiar={familiar}
+          estado={revision.estado}
           setEstado={(estado) => onChange({ estado })} setPersona={(nuevaPersona) => onChange({ persona: nuevaPersona })}
           resultado={consulta}
-          busquedaRealizada={identidadIncompleta ? consultado : busquedaRealizada} />
+          busquedaRealizada={identidadIncompleta ? consultado : busquedaRealizada}
+        />
         </Box>
       ) : persona && (
         <Stack spacing={1}>
@@ -94,10 +98,18 @@ export function FamiliarRevisionCard({ revision, resultado, busquedaRealizada, o
       {datosSalud && <DatosSalud persona={datosSalud} />}
       {revision.estado === "confirmado" && persona && (
         <Stack spacing={2}>
-          <VinculoForm vinculoSeleccionado={persona.vinculo}
-            setVinculoSeleccionado={(vinculo) => onChange({ persona: { ...persona, vinculo, id_vinculo: vinculo?.id } })} />
+          
+          <VinculoForm 
+            vinculoSeleccionado={persona.vinculo}
+            setVinculoSeleccionado={(vinculo) => onChange({ persona: { ...persona, vinculo, id_vinculo: vinculo?.id } })}
+          />
           {!persona.vinculo && <Alert severity="warning">Elegí el vínculo con este adolescente para continuar.</Alert>}
-          <ContactoFamiliar persona={persona} familiar={original} onChange={(datos) => onChange({ persona: datos })} />
+          
+          <ContactoFamiliar 
+            persona={persona}
+            familiar={original}
+            onChange={(datos) => onChange({ persona: datos })}
+          />
         </Stack>
       )}
     </Stack>

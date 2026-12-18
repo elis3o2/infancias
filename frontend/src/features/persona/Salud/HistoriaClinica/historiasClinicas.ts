@@ -1,13 +1,20 @@
-import { getHistoriaClinica } from "./api"
-import type { HCFResponse, PersonaHistoriaFamiliar } from "./types"
-import { obtenerDatosSalud, type SaludConsulta } from "./datosSalud"
+import { getHistoriaClinica } from "../api"
+import type { HCFResponse, PersonaHistoriaFamiliar } from "../types"
+import { numeroHC, obtenerDatosSalud, type SaludConsulta } from "../DatosSalud/datosSalud"
+
+export { numeroHC } from "../DatosSalud/datosSalud"
 
 export type ConsultaHistoria = { datos: HCFResponse | null } | { error: true }
 export type HistoriasConsultadas = ReadonlyMap<number, ConsultaHistoria>
 
-export function numeroHC(valor: SaludConsulta["hc"]): number | null {
-  const numero = Number(valor)
-  return Number.isSafeInteger(numero) && numero > 0 ? numero : null
+/** El caché puede contener consultas previas; solo se exponen las HCF actuales. */
+export function seleccionarHistorias(hcfs: readonly number[], consultas: HistoriasConsultadas): HistoriasConsultadas {
+  const actuales = new Map<number, ConsultaHistoria>()
+  for (const hcf of hcfs) {
+    const consulta = consultas.get(hcf)
+    if (consulta) actuales.set(hcf, consulta)
+  }
+  return actuales
 }
 
 /** Adolescentes y familiares comparten una consulta por número de HCF. */

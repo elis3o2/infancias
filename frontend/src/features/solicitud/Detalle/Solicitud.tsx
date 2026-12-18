@@ -1,9 +1,9 @@
 import { useSolicitudDetalle } from "./useSolicitudDetalle"
 
-import { useParams } from "react-router-dom"
+import { Link, useLocation, useParams } from "react-router-dom"
 
 
-import { Alert, Box, Chip, CircularProgress, Container, Paper, Stack, Typography } from "@mui/material"
+import { Alert, Box, Button, Chip, CircularProgress, Container, Paper, Stack, Typography } from "@mui/material"
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined"
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined"
 import AssignmentRoundedIcon from "@mui/icons-material/AssignmentRounded"
@@ -15,12 +15,19 @@ import { SolicitudValidada } from "../Admision"
 import { SolicitudRechazadaComponent } from "./SolicitudRechazadaComponent"
 import { ComentariosSolicitud } from "../Comentarios"
 import { formatFecha } from "@/common/utils"
+import type { SolicitudDetalle } from "../types"
+import { DatosSolicitud } from "./DatosSolicitud"
+import { usePermisosSolicitud } from "../permissions"
 
 
 export const ValidarSolicitud = () => {
   const { id } = useParams()
+  const { state } = useLocation()
+  const historial: unknown = state?.historial
+  const volver = typeof historial === "string" && /^\/historial\/\d+(\?|$)/.test(historial)
+    ? historial : "/solicitud"
 
-  if (!id || !Number.isInteger(Number(id))) {
+  if (!id || !Number.isSafeInteger(Number(id)) || Number(id) <= 0) {
     return (
       <Container maxWidth="md" sx={{ py: 4 }}>
         <Alert severity="error">La solicitud indicada no es válida.</Alert>
@@ -28,7 +35,14 @@ export const ValidarSolicitud = () => {
     )
   }
 
-  return <SolicitudDetalleVista key={id} id={Number(id)} />
+  return <>
+    <Container maxWidth="lg" sx={{ pt: 2 }}>
+      <Button component={Link} to={volver}>
+        {volver === "/solicitud" ? "Volver a solicitudes" : "Volver al historial"}
+      </Button>
+    </Container>
+    <SolicitudDetalleVista key={id} id={Number(id)} />
+  </>
 }
 
 const SolicitudDetalleVista = ({ id }: { id: number }) => {
@@ -57,6 +71,14 @@ const SolicitudDetalleVista = ({ id }: { id: number }) => {
     )
   }
 
+  return <SolicitudDetalleContenido solicitud={solicitud} onActualizar={setSolicitud} />
+}
+
+export function SolicitudDetalleContenido({ solicitud, onActualizar }: {
+  solicitud: SolicitudDetalle
+  onActualizar: (solicitud: SolicitudDetalle) => void
+}) {
+  const { puedeValidar, puedeComentar } = usePermisosSolicitud(solicitud)
   const estado = solicitud.validado
     ? { texto: "Validada", color: "success" as const }
     : solicitud.rechazado
@@ -112,6 +134,9 @@ const SolicitudDetalleVista = ({ id }: { id: number }) => {
             sx={{ flexWrap: "wrap", mt: 2, alignItems: "center" }}
             spacing={{ xs: 1.5, sm: 3 }}
           >
+            <Typography variant="body2" color="text.secondary">
+              Equipo actual: {solicitud.equipo?.nombre ?? "Sin equipo"}
+            </Typography>
             <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
               <AccessTimeRoundedIcon fontSize="small" color="action" />
               <Typography variant="body2" color="text.secondary">
@@ -150,19 +175,19 @@ const SolicitudDetalleVista = ({ id }: { id: number }) => {
           </Alert>
         )}
 
-        {!solicitud.validado && !solicitud.rechazado && (
+        {solicitud.validado === false && solicitud.rechazado === false && (puedeValidar ? (
           <>
             <Alert severity="warning" variant="outlined" sx={{ borderRadius: 2.5 }}>
               Revisá los datos recibidos y luego buscá coincidencias antes de tomar una decisión.
             </Alert>
             <SolicitudValidar key={solicitud.id} solicitud={solicitud} />
           </>
-        )}
+        ) : <DatosSolicitud solicitud={solicitud} />)}
 
-        {solicitud.validado && <SolicitudValidada solicitud={solicitud} onActualizar={setSolicitud} />}
+        {solicitud.validado && <SolicitudValidada solicitud={solicitud} onActualizar={onActualizar} />}
         {solicitud.rechazado && <SolicitudRechazadaComponent solicitud={solicitud} />}
         <ComentariosSolicitud key={solicitud.id} solicitudId={solicitud.id}
-          iniciales={solicitud.comentarios ?? []} puedeComentar={Boolean(solicitud.puede_comentar)} />
+          iniciales={solicitud.comentarios ?? []} puedeComentar={puedeComentar} />
       </Stack>
     </Container>
   )

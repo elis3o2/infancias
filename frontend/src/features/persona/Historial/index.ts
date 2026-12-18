@@ -1,2 +1,2 @@
-export { BusquedaNinos } from "./BusquedaNinos"
-export { HistorialNino } from "./HistorialNino"
+export { BusquedaNinos } from "./Busqueda/BusquedaNinos"
+export { HistorialNino } from "./Detalle/HistorialNino"

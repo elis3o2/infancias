@@ -1,2 +1,2 @@
-export type { AuthTokens } from "./types"
-export { readStoredTokens, storeTokens, clearTokens, readStoredUsername, storeUsername, clearSession } from "./storage"
+export type { AuthTokens, GrupoUsuario, UsuarioSesion, SesionGuardada } from "./types"
+export { readStoredTokens, storeTokens, clearTokens, readStoredSession, storeSession, clearSession } from "./storage"

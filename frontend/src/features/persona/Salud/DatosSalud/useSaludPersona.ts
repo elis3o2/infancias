@@ -1,7 +1,7 @@
 import { useMemo } from "react"
-import type { PersonaCreate } from "../types"
-import { aplicarSalud } from "./historiasClinicas"
-import { useHistoriasClinicas } from "./useHistoriasClinicas"
+import type { PersonaCreate } from "../../types"
+import { aplicarSalud } from "../HistoriaClinica/historiasClinicas"
+import { useHistoriasClinicas } from "../HistoriaClinica/useHistoriasClinicas"
 
 export function useSaludPersona(persona: PersonaCreate | null) {
   const historias = useHistoriasClinicas([persona])

@@ -2,9 +2,10 @@ from django.urls import path, include, re_path
 from django.views.generic import RedirectView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from src.views import frontend
+from src.serializers import LoginSerializer
 
 api_patterns = [
-    path('token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('token/', TokenObtainPairView.as_view(serializer_class=LoginSerializer), name='token_obtain_pair'),
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path("", include("src.urls")),
 ]

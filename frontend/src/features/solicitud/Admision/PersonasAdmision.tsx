@@ -10,6 +10,7 @@ import { DatosPersonaAdmision } from "./DatosPersonaAdmision"
 import { nombreDelAdolescente } from "../Personas"
 import { useSaludPersona } from "@/features/persona"
 import { EstadoHistoriasClinicas } from "@/features/persona"
+import { usePermisosSolicitud } from "../permissions"
 
 type Props = {
   solicitud: Solicitud
@@ -21,16 +22,14 @@ type Props = {
 export function PersonasAdmision({ solicitud, bloqueado, onActualizar, onGuardando }: Props) {
   const [tipo, setTipo] = useState<TipoAltaAdmision | null>(null)
   const [mensaje, setMensaje] = useState("")
-  const puedeAgregarFamiliar = solicitud.puede_agregar_familiares
-  const puedeAgregarAdolescente = solicitud.puede_agregar_personas
+  const { puedeAgregarPersonas } = usePermisosSolicitud(solicitud)
+  const puedeAgregarFamiliar = puedeAgregarPersonas
+  const puedeAgregarAdolescente = puedeAgregarPersonas
   const tipoHabilitado = tipo === "familiar" ? puedeAgregarFamiliar : tipo === "adolescente" && puedeAgregarAdolescente
   if (!puedeAgregarFamiliar && !puedeAgregarAdolescente) return null
   return (
     <TitledCard titulo={puedeAgregarAdolescente ? "Agregar personas" : "Agregar familiares"} componente={
       <Stack spacing={2}>
-        <Typography variant="body2" color="text.secondary">
-          Consultá los datos y elegí con qué adolescente de la solicitud se vincula la persona.
-        </Typography>
         {mensaje && <Alert severity="success">{mensaje}</Alert>}
         {tipo && tipoHabilitado ? (
           <AltaPersonaAdmision key={tipo} solicitud={solicitud} tipo={tipo} bloqueado={bloqueado}
@@ -59,7 +58,7 @@ export function AltaPersonaAdmision({ solicitud, tipo, bloqueado, onActualizar, 
   const historias = useSaludPersona(consulta?.persona ?? null)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState("")
-  const permitido = tipo === "familiar" ? solicitud.puede_agregar_familiares : solicitud.puede_agregar_personas
+  const { puedeAgregarPersonas: permitido } = usePermisosSolicitud(solicitud)
   const guardar = async () => {
     if (!permitido || !consulta || !historias.persona || historias.cargando || destino === "" || guardando || bloqueado) return
     setGuardando(true)

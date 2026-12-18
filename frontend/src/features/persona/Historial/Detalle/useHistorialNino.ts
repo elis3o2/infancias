@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
-import { getHistorialNino } from "./api"
-import type { HistorialNino } from "./types"
+import { getHistorialNino } from "../api"
+import type { HistorialNino } from "../types"
 import { getApiErrorMessage } from "@/common/utils"
 
 export function useHistorialNino(id: number) {
@@ -21,5 +21,5 @@ export function useHistorialNino(id: number) {
     void cargar()
     return () => controller.abort()
   }, [id, intento])
-  return { historial, error, setIntento }
+  return { historial, error, reintentar: () => setIntento((actual) => actual + 1) }
 }

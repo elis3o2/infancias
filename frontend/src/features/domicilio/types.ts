@@ -102,8 +102,8 @@ export type InstitucionFormData = {
     id: number | null 
     nombre: string
     tipo: TipoInstitucion | null
-    domicilio: {
-        nombre: string
+    es_rosario: boolean | null
+    domicilio: DomicilioFormData & {
         provincia: Provincia | null
         departamento: Departamento | null
     }
@@ -114,7 +114,11 @@ export const InstitucionInicial : InstitucionFormData = {
     id: null,
     nombre: "",
     tipo: null,
-    domicilio: {nombre: "", provincia: null, departamento: null},
+    es_rosario: null,
+    domicilio: {
+        nombre: "", provincia: null, departamento: null,
+        id_departamento: null, domicilio_validado: null, observaciones: null,
+    },
     modo: "seleccionar"
 }
 

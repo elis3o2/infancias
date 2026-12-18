@@ -1,19 +1,24 @@
 """Alta y validación del adolescente, sus familiares y referencias institucionales."""
+
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
+
 from src.apps.domicilio.models import Institucion
 from src.apps.domicilio.services import crear_domicilio
 from src.apps.solicitud.models import Solicitud
+
 from ..models import Adolescente, AdolescenteInstitucion, Persona
+from ..types import DatosSerializer, PersonaValidada
 from .Contacto import actualizar_domicilio
-from .Persona import buscar_persona, _actualizar_salud, _crear_persona_validada
+from .Persona import _crear_persona_validada, buscar_persona
 from .ReferenciasInstitucion import _resolver_referencia_institucion
 from .ReglasFamiliar import crear_familiar
+from .Salud import actualizar_salud
 
 
 @transaction.atomic
 def crear_adolescente(
-    datos_adolescente: dict,
+    datos_adolescente: DatosSerializer,
     solicitud: Solicitud,
     *,
     referencias_por_temp: dict[str, Institucion] | None = None,
@@ -44,24 +49,29 @@ def crear_adolescente(
             referencias_por_temp,
         )
         AdolescenteInstitucion.objects.get_or_create(
-            adolescente=adolescente, institucion=referencia,
+            adolescente=adolescente,
+            institucion=referencia,
         )
 
     return adolescente
 
 
 @transaction.atomic
-def validar_adolescente(adolescente: Adolescente, datos: dict) -> Persona:
+def validar_adolescente(adolescente: Adolescente, datos: PersonaValidada) -> Persona:
     if (datos["dni"], datos["sexo"]) != (adolescente.dni, adolescente.sexo):
-        raise ValidationError({"persona": "La identidad no coincide con el adolescente de la solicitud."})
+        raise ValidationError(
+            {"persona": "La identidad no coincide con el adolescente de la solicitud."}
+        )
     persona = buscar_persona(dni=adolescente.dni, sexo=adolescente.sexo)
     if persona is None:
         persona = _crear_persona_validada(datos)
     else:
-        _actualizar_salud(persona, datos)
+        actualizar_salud(persona, datos)
 
     if adolescente.persona_id is not None and adolescente.persona_id != persona.id:
-        raise ValidationError({"adolescentes": "El adolescente ya tiene otra persona asociada."})
+        raise ValidationError(
+            {"adolescentes": "El adolescente ya tiene otra persona asociada."}
+        )
 
     if adolescente.persona_id != persona.id:
         adolescente.persona = persona

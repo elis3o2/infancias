@@ -1,3 +1,6 @@
+import type { DatosSaludPersona } from "../Salud"
+import type { Persona } from "../types"
+
 export type FiltrosHistorial = { nombre: string; apellido: string; dni: string; legajo: string }
 
 export type NinoHistorial = {
@@ -42,5 +45,28 @@ export type SolicitudHistorial = {
   comentarios: ComentarioHistorial[]
 }
 
-export type HistorialNino = { nino: NinoHistorial; solicitudes: SolicitudHistorial[] }
+export type IntegranteGrupoFamiliar = {
+  id: string
+  datos: DatosSaludPersona & {
+    nombre: string
+    apellido: string
+    dni?: string | null
+    sexo?: string | null
+    fecha_nacimiento?: string | null
+    telefono?: string | null
+    domicilio?: Persona["domicilio"]
+    legajo?: Persona["legajo"]
+  }
+  validado: boolean
+  vinculos: string[]
+  origenes: string[]
+  solicitudes: number[]
+}
+
+export type HistorialNino = {
+  nino: NinoHistorial
+  solicitudes: SolicitudHistorial[]
+  persona: Persona | null
+  grupo_familiar: IntegranteGrupoFamiliar[]
+}
 export type IntervencionHistorial = ComentarioHistorial & { solicitud: number; motivo: string; equipo: string }

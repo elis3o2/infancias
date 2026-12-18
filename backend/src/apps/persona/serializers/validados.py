@@ -1,18 +1,29 @@
-"""Identidad confirmada, validación de personas, salud, legajos e historial."""
+"""Lectura de personas, vínculos, salud y numeración de legajos."""
+
+from typing import Any
+
 from django.db.models import Q
 from rest_framework import serializers
 
-from src.apps.solicitud.models import Solicitud, SolicitudComentario
 from src.apps.domicilio.serializers import DomicilioSerializer, InstitucionSerializer
-from ..models import Carpeta, Legajo, Persona, Adolescente, Relacion, Familiar, Vinculo, RelacionAdolescente
+from src.apps.solicitud.models import Solicitud
 
+from ..models import (
+    Adolescente,
+    Carpeta,
+    Familiar,
+    Legajo,
+    Persona,
+    Relacion,
+    RelacionAdolescente,
+    Vinculo,
+)
 
 VINCULOS_FAMILIARES = Vinculo.objects.filter(adolescente=False)
 VINCULOS_ENTRE_ADOLESCENTES = Vinculo.objects.filter(adolescente=True)
 
 
 class CarpetaSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Carpeta
         fields = ("id", "id_insert")
@@ -26,12 +37,6 @@ class LegajoSerializer(serializers.ModelSerializer):
         fields = ("id", "id_insert", "carpeta")
 
 
-class LegajoInputSerializer(serializers.Serializer):
-    id             = serializers.IntegerField(required=False, min_value=1)
-    id_insert      = serializers.IntegerField(required=False, allow_null=True, min_value=1)
-    carpeta_id     = serializers.IntegerField(required=False, allow_null=True, min_value=1)
-
-
 class PersonaSerializer(serializers.ModelSerializer):
     legajo = LegajoSerializer(read_only=True)
     domicilio = serializers.SerializerMethodField()
@@ -41,19 +46,18 @@ class PersonaSerializer(serializers.ModelSerializer):
         model = Persona
         fields = "__all__"
 
-    def get_domicilio(self, obj):
-        registro = obj.domicilios.select_related("domicilio").order_by(
-            "-fecha_carga"
-        ).first()
+    def get_domicilio(self, obj: Persona) -> dict[str, Any] | None:
+        registro = (
+            obj.domicilios.select_related("domicilio").order_by("-fecha_carga").first()
+        )
         return DomicilioSerializer(registro.domicilio).data if registro else None
 
-    def get_telefono(self, obj):
+    def get_telefono(self, obj: Persona) -> str | None:
         registro = obj.telefonos.order_by("-fecha_carga").first()
         return registro.telefono if registro else None
 
 
 class VinculoSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Vinculo
         fields = ["id", "nombre"]
@@ -66,16 +70,16 @@ class FamiliarSerializer(serializers.ModelSerializer):
         write_only=True,
         required=False,
     )
-    vinculo   = VinculoSerializer(read_only=True)
-    persona   = PersonaSerializer(read_only=True)
+    vinculo = VinculoSerializer(read_only=True)
+    persona = PersonaSerializer(read_only=True)
     domicilio = DomicilioSerializer(required=False, allow_null=True)
 
     class Meta:
         model = Familiar
-        exclude = ["solicitud"]
+        exclude: list[str] | None = ["solicitud"]
         read_only_fields = ["adolescente"]
 
-    def validate(self, attrs):
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         for field in ("nombre", "apellido"):
             if field in attrs:
                 attrs[field] = attrs[field].strip()
@@ -129,20 +133,19 @@ class AdolescenteReadSerializer(serializers.ModelSerializer):
             "referencias_instituciones",
         ]
 
-    def get_referencias_instituciones(self, obj):
+    def get_referencias_instituciones(self, obj: Adolescente) -> list[dict[str, Any]]:
         referencias = obj.referencias_instituciones.select_related("institucion")
         return InstitucionSerializer(
-            [referencia.institucion for referencia in referencias], many=True,
+            [referencia.institucion for referencia in referencias],
+            many=True,
         ).data
 
-    def get_relaciones(self, obj):
+    def get_relaciones(self, obj: Adolescente) -> list[dict[str, Any]]:
         if obj.persona_id is None:
             return []
 
         relaciones = (
-            Relacion.objects.filter(
-                Q(persona_1=obj.persona) | Q(persona_2=obj.persona)
-            )
+            Relacion.objects.filter(Q(persona_1=obj.persona) | Q(persona_2=obj.persona))
             .select_related("persona_1", "persona_2", "vinculo")
             .order_by("id")
         )
@@ -174,84 +177,6 @@ class SaludDatosSerializer(serializers.Serializer):
     violencias = serializers.BooleanField(required=False)
 
 
-class PersonaValidateSerializer(SaludDatosSerializer):
-    nombre = serializers.CharField(max_length=32)
-    apellido = serializers.CharField(max_length=32)
-    dni = serializers.CharField(max_length=9)
-    sexo = serializers.ChoiceField(choices=("M", "F", "X"))
-    fecha_nacimiento = serializers.DateField()
-
-
-class FamiliarValidateSerializer(serializers.Serializer):
-    id = serializers.IntegerField(required=False, min_value=1)
-    persona = PersonaValidateSerializer()
-    vinculo = serializers.PrimaryKeyRelatedField(
-        queryset=VINCULOS_FAMILIARES, required=False)
-    id_vinculo = serializers.PrimaryKeyRelatedField(
-        queryset=VINCULOS_FAMILIARES, source="vinculo", required=False, write_only=True)
-    telefono = serializers.CharField(
-        max_length=16, required=False, allow_blank=True, allow_null=True)
-    domicilio = DomicilioSerializer(required=False, allow_null=True)
-
-    def to_internal_value(self, data):
-        if "vinculo" in data and "id_vinculo" in data:
-            raise serializers.ValidationError({"vinculo": "Envíe vinculo o id_vinculo, no ambos."})
-        return super().to_internal_value(data)
-
-    def validate(self, attrs):
-        if attrs.get("vinculo") is None:
-            raise serializers.ValidationError({"vinculo": "El vínculo es obligatorio."})
-        return attrs
-
-
-class PersonaRelacionSerializer(serializers.Serializer):
-    # Si referencia un familiar ya cargado en la solicitud.
-    id_familiar = serializers.IntegerField(required=False, allow_null=True)
-    dni         = serializers.CharField(max_length=9)
-    sexo        = serializers.CharField(max_length=1)
-    nombre      = serializers.CharField(max_length=32)
-    apellido    = serializers.CharField(max_length=32)
-    fecha_nacimiento = serializers.DateField()
-    id_vinculo  = serializers.IntegerField(required=False, allow_null=True)
-    # Algunos formularios aún mandan el objeto Vinculo completo.
-    vinculo = serializers.JSONField(required=False, allow_null=True, write_only=True)
-    legajo      = LegajoInputSerializer(required=False, allow_null=True)
-    telefono    = serializers.CharField(max_length=16, required=False, allow_null=True, allow_blank=True)
-    domicilio   = DomicilioSerializer(required=False, allow_null=True)
-    salud = SaludDatosSerializer(required=False, write_only=True)
-
-    def validate(self, attrs):
-        attrs["dni"] = attrs["dni"].strip()
-        attrs["sexo"] = attrs["sexo"].strip().upper()
-        attrs["nombre"] = attrs["nombre"].strip()
-        attrs["apellido"] = attrs["apellido"].strip()
-        if attrs["sexo"] not in {"M", "F", "X"}:
-            raise serializers.ValidationError({"sexo": "El sexo debe ser M, F o X."})
-
-        telefono = attrs.get("telefono")
-        if isinstance(telefono, str):
-            attrs["telefono"] = telefono.strip() or None
-
-        vinculo = attrs.pop("vinculo", None)
-        if attrs.get("id_vinculo") is None and isinstance(vinculo, dict):
-            vinculo_id = vinculo.get("id")
-            if vinculo_id is not None:
-                attrs["id_vinculo"] = vinculo_id
-
-        salud = attrs.pop("salud", None)
-        if salud is not None:
-            attrs.update(salud)
-
-        return attrs
-
-
-class AdolescenteValidateSerializer(serializers.Serializer):
-    id = serializers.IntegerField(min_value=1)
-    persona = PersonaValidateSerializer()
-    familiares = FamiliarValidateSerializer(many=True, required=False)
-    legajo = LegajoInputSerializer(required=False, allow_null=True)
-
-
 class PersonaConsultaSerializer(serializers.ModelSerializer):
     legajo = serializers.IntegerField(source="legajo.numero", allow_null=True)
     carpeta = serializers.IntegerField(source="legajo.carpeta.numero", allow_null=True)
@@ -259,65 +184,30 @@ class PersonaConsultaSerializer(serializers.ModelSerializer):
     class Meta:
         model = Persona
         fields = [
-            "nombre", "apellido", "sexo", "fecha_nacimiento", "dni", "legajo", "carpeta",
-            "hc", "hcf", "discapacidades", "consumos_problematicos",
-            "intentos_de_suicidio", "problemas_socioambientales", "violencias",
+            "nombre",
+            "apellido",
+            "sexo",
+            "fecha_nacimiento",
+            "dni",
+            "legajo",
+            "carpeta",
+            "hc",
+            "hcf",
+            "discapacidades",
+            "consumos_problematicos",
+            "intentos_de_suicidio",
+            "problemas_socioambientales",
+            "violencias",
         ]
 
 
 class SolicitudAntecedenteSerializer(serializers.ModelSerializer):
-    fecha_creacion = serializers.DateTimeField(source="fecha_hora_creacion", format=None)
+    fecha_creacion = serializers.DateTimeField(
+        source="fecha_hora_creacion", format=None
+    )
     equipo = serializers.CharField(source="equipo.nombre", allow_null=True)
     motivo = serializers.CharField(source="motivo.nombre", allow_null=True)
 
     class Meta:
         model = Solicitud
         fields = ["id", "fecha_creacion", "equipo", "motivo"]
-
-
-class BusquedaHistorialSerializer(serializers.Serializer):
-    nombre = serializers.CharField(required=False, allow_blank=True, max_length=64)
-    apellido = serializers.CharField(required=False, allow_blank=True, max_length=64)
-    dni = serializers.RegexField(r"^[0-9]{7,9}$", required=False)
-    legajo = serializers.IntegerField(required=False, min_value=1, max_value=2147483647)
-
-    def validate(self, attrs):
-        if not any(attrs.values()):
-            raise serializers.ValidationError("Ingrese nombre, apellido, DNI o número de legajo para buscar.")
-        for campo in ("nombre", "apellido"):
-            if attrs.get(campo) and len(attrs[campo]) < 2:
-                raise serializers.ValidationError({campo: "Ingrese al menos 2 caracteres."})
-        return attrs
-
-
-class NinoHistorialSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    nombre = serializers.CharField()
-    apellido = serializers.CharField()
-    dni = serializers.CharField()
-    sexo = serializers.CharField()
-    fecha_nacimiento = serializers.DateField()
-    legajo = serializers.IntegerField(allow_null=True)
-    carpeta = serializers.IntegerField(allow_null=True)
-    validado = serializers.BooleanField()
-
-
-class IntervencionHistorialSerializer(serializers.ModelSerializer):
-    usuario_nombre = serializers.CharField(source="usuario.username", read_only=True)
-
-    class Meta:
-        model = SolicitudComentario
-        fields = ["id", "comentario", "usuario_nombre", "fecha_hora_creacion", "fecha_hora_ultmod"]
-
-
-class SolicitudHistorialSerializer(serializers.ModelSerializer):
-    motivo = serializers.CharField(source="motivo.nombre", read_only=True)
-    equipo = serializers.CharField(source="equipo.nombre", read_only=True)
-    comentarios = IntervencionHistorialSerializer(many=True, read_only=True)
-
-    class Meta:
-        model = Solicitud
-        fields = [
-            "id", "motivo", "equipo", "validado", "rechazado", "descripcion", "descripcion_extra",
-            "motivo_rechazo", "fecha_hora_creacion", "fecha_hora_entrada", "fecha_hora_admision", "comentarios",
-        ]

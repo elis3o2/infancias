@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
-import { buscarNinos } from "./api"
-import { leerFiltrosHistorial, prepararBusquedaHistorial } from "./utils"
-import type { ResultadosHistorial as Resultados } from "./types"
+import { buscarNinos } from "../api"
+import { leerFiltrosHistorial, prepararBusquedaHistorial } from "./filtros"
+import type { ResultadosHistorial as Resultados } from "../types"
 import { getApiErrorMessage } from "@/common/utils"
 
 export function useBusquedaHistorial(consulta: string) {
@@ -25,5 +25,5 @@ export function useBusquedaHistorial(consulta: string) {
     void cargar()
     return () => controller.abort()
   }, [consulta, pagina, intento])
-  return { datos, error, setIntento, pagina }
+  return { datos, error, pagina, reintentar: () => setIntento((actual) => actual + 1) }
 }

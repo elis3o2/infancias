@@ -83,7 +83,6 @@ type SolicitudDetalleBase = {
 
 export type SolicitudCrud = SolicitudDetalleBase & {
   comentarios?: SolicitudComentario[]
-  puede_comentar?: boolean
   validado: false
   rechazado: false
   descripcion_extra?: string | null
@@ -97,7 +96,6 @@ export type SolicitudComentario = {
   fecha_hora_ultmod: string
   usuario: number
   usuario_nombre: string
-  puede_editar: boolean
 }
 
 export type Solicitud = SolicitudDetalleBase & {
@@ -106,9 +104,6 @@ export type Solicitud = SolicitudDetalleBase & {
   descripcion_extra: string | null
   motivo_rechazo?: null
   comentarios: SolicitudComentario[]
-  puede_comentar: boolean
-  puede_agregar_personas: boolean
-  puede_agregar_familiares: boolean
 }
 
 export type SolicitudRechazada = SolicitudDetalleBase & {
@@ -117,7 +112,6 @@ export type SolicitudRechazada = SolicitudDetalleBase & {
   descripcion_extra?: string | null
   motivo_rechazo: string
   comentarios: SolicitudComentario[]
-  puede_comentar: boolean
 }
 
 export type SolicitudDetalle =
