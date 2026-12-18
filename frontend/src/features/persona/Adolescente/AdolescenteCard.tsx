@@ -1,4 +1,4 @@
-import type { AdolescenteCrud } from "../types"
+import type { AdolescenteCrud } from "./types"
 import { AdolescenteList } from "./AdolescenteList"
 import { TitledCard } from "@/common/components"
 

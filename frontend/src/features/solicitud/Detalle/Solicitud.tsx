@@ -1,31 +1,25 @@
-import { useSolicitudDetalle } from "./useSolicitudDetalle"
-
+import { useSolicitudDetalle } from "./hooks"
+import { getListadoSolicitudesUrl, getRegresoSolicitudUrl } from "../api"
 import { Link, useLocation, useParams } from "react-router-dom"
-
-
 import { Alert, Box, Button, Chip, CircularProgress, Container, Paper, Stack, Typography } from "@mui/material"
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined"
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined"
 import AssignmentRoundedIcon from "@mui/icons-material/AssignmentRounded"
 import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded"
-
-
 import { SolicitudValidar } from "../Validacion"
 import { SolicitudValidada } from "../Admision"
-import { SolicitudRechazadaComponent } from "./SolicitudRechazadaComponent"
+import { SolicitudRechazadaComponent } from "./components/SolicitudRechazadaComponent"
 import { ComentariosSolicitud } from "../Comentarios"
 import { formatFecha } from "@/common/utils"
 import type { SolicitudDetalle } from "../types"
-import { DatosSolicitud } from "./DatosSolicitud"
+import { DatosSolicitud } from "./components/DatosSolicitud"
 import { usePermisosSolicitud } from "../permissions"
-
 
 export const ValidarSolicitud = () => {
   const { id } = useParams()
   const { state } = useLocation()
   const historial: unknown = state?.historial
-  const volver = typeof historial === "string" && /^\/historial\/\d+(\?|$)/.test(historial)
-    ? historial : "/solicitud"
+  const volver = getRegresoSolicitudUrl(historial)
 
   if (!id || !Number.isSafeInteger(Number(id)) || Number(id) <= 0) {
     return (
@@ -38,7 +32,7 @@ export const ValidarSolicitud = () => {
   return <>
     <Container maxWidth="lg" sx={{ pt: 2 }}>
       <Button component={Link} to={volver}>
-        {volver === "/solicitud" ? "Volver a solicitudes" : "Volver al historial"}
+        {volver === getListadoSolicitudesUrl() ? "Volver a solicitudes" : "Volver al historial"}
       </Button>
     </Container>
     <SolicitudDetalleVista key={id} id={Number(id)} />

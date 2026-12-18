@@ -1,6 +1,6 @@
 import { Alert, Button, CircularProgress, Stack } from "@mui/material"
 import { ResultadosHistorial } from "./ResultadosHistorial"
-import { useBusquedaHistorial } from "./useBusquedaHistorial"
+import { useBusquedaHistorial } from "./hooks"
 
 type Props = {
   consulta: string

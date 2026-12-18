@@ -14,9 +14,7 @@ from .Salud import actualizar_salud
 
 
 @transaction.atomic
-def crear_familiar(
-    datos_familiar: DatosSerializer, adolescente: Adolescente
-) -> Familiar:
+def crear_familiar(datos_familiar: DatosSerializer, adolescente: Adolescente) -> Familiar:
     datos_familiar = datos_familiar.copy()
     domicilio_data = datos_familiar.pop("domicilio", None)
 
@@ -43,9 +41,7 @@ def crear_familiar(
 
 
 @transaction.atomic
-def validar_familiar(
-    familiar: Familiar, datos: FamiliarValidado, adolescente: Persona
-) -> Persona:
+def validar_familiar(familiar: Familiar, datos: FamiliarValidado, adolescente: Persona) -> Persona:
     if (
         familiar.adolescente_id is None
         or familiar.adolescente.persona_id != adolescente.id

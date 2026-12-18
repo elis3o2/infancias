@@ -1,5 +1,5 @@
 import { http } from "@/common/api"
-import type { Institucion, TipoInstitucion } from "../types"
+import type { Institucion, TipoInstitucion } from "./types"
 
 
 export const getTipoInstitucionAll = () : Promise<TipoInstitucion[]> => {

@@ -1,12 +1,15 @@
-export type { Departamento } from "./types"
-export type { Domicilio } from "./types"
-export { DomicilioComponent } from "./Domicilio"
-export type { DomicilioFormData } from "./types"
-export { domicilioFormToDomicilioInput } from "./utils"
-export type { DomicilioInput } from "./types"
-export { DomicilioOpcionalForm } from "./Domicilio"
+export type { 
+    Domicilio,
+    Departamento,
+    DomicilioFormData,
+    DomicilioInput,
+} from "./Domicilio"
+export { DomicilioComponent,
+    DomicilioOpcionalForm,
+    domicilioFormToDomicilioInput
+} from "./Domicilio"
 export { esInstitucionExistente } from "./utils"
-export type { Institucion } from "./types"
+export type { Institucion, ReferenciaInstitucionInput } from "./Institucion"
 export { InstitucionCard } from "./Institucion"
 export { InstitucionComponent } from "./Institucion"
 export { InstitucionesList } from "./Institucion"
@@ -18,4 +21,3 @@ export type { InstitucionInput } from "./types"
 export { InstitucionList } from "./Institucion"
 export { Mapa } from "./Geolocalizacion"
 export type { Provincia } from "./types"
-export type { ReferenciaInstitucionInput } from "./types"

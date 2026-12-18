@@ -1,6 +1,6 @@
 import { Alert, Button, CircularProgress, Stack } from "@mui/material"
 import { HistorialNinoDetalle } from "./HistorialNinoDetalle"
-import { useHistorialNino } from "./useHistorialNino"
+import { useHistorialNino } from "./hooks"
 
 export function ConsultaNino({ id }: { id: number }) {
   const { historial, error, reintentar } = useHistorialNino(id)

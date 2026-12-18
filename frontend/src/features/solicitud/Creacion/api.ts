@@ -1,7 +1,6 @@
 import { http } from "@/common/api"
 import type { SolicitudCreate, SolicitudDetalle } from "../types"
 
-
 /** Serializes the request and its attachments using the names expected by the API. */
 export const postSolicitud = (solicitud: SolicitudCreate): Promise<SolicitudDetalle> => {
   const formData = new FormData()

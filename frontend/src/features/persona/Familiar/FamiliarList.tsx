@@ -1,4 +1,4 @@
-import type { Familiar } from "../types"
+import type { Familiar } from "./types"
 import { ListData } from "@/common/components"
 
 type Props = {

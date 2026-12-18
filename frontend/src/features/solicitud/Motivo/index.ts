@@ -1,2 +1,2 @@
-export { DescripcionCard } from "./DescripcionCard"
-export { SolicitudComponent } from "./SolicitudComponent"
+export { DescripcionCard } from "./components/DescripcionCard"
+export { SolicitudComponent } from "./components/SolicitudComponent"

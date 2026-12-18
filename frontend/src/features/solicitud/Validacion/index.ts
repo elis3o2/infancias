@@ -1,2 +1,2 @@
-export { ContactoFamiliar } from "./ContactoFamiliar"
+export { ContactoFamiliar } from "./components/ContactoFamiliar"
 export { SolicitudValidar } from "./SolicitudValidar"

@@ -1,11 +1,5 @@
+import type { EstadoSolicitud } from "./types"
 import type { SolicitudSimple } from "../types"
-
-type EstadoSolicitud = {
-  label: string
-  accent: string
-  background: string
-  text: string
-}
 
 export function getEstado(solicitud: SolicitudSimple): EstadoSolicitud {
   if (solicitud.rechazado) {
@@ -42,4 +36,3 @@ export function formatRelativo(fecha: string): string {
   const diferenciaMeses = Math.round(diferenciaDias / 30)
   return `${diferenciaMeses} ${diferenciaMeses === 1 ? "mes" : "meses"}`
 }
-
