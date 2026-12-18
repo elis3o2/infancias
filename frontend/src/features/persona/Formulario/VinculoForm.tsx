@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react"
 import { Alert, Button, FormControl, InputLabel, Select, MenuItem, CircularProgress } from "@mui/material"
 import { getVinculos, getVinculosAdolescentes } from "../Vinculo"
-import type { Vinculo } from "../types"
+import type { Vinculo } from "../Vinculo"
 
 type Props = {
     vinculoSeleccionado: Vinculo | null

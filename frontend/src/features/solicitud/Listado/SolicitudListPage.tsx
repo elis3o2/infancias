@@ -1,10 +1,8 @@
+import { getDetalleSolicitudUrl } from "../api"
 import { getEstado, getFechaRelevante, formatRelativo } from "./utils"
-import { useListadoSolicitudes } from "./useListadoSolicitudes"
-
+import { useListadoSolicitudes } from "./hooks"
 import { useNavigate } from "react-router-dom"
 import { Box, Button, CircularProgress, Stack, Typography } from "@mui/material"
-
-
 import { formatFechaHora } from "@/common/utils"
 import { LegajosSolicitud } from "../Legajos"
 
@@ -70,13 +68,13 @@ export const SolicitudListPage = () => {
               return (
                 <Box
                   key={solicitud.id}
-                  onClick={() => navigate(`/validar/${solicitud.id}`)}
+                  onClick={() => navigate(getDetalleSolicitudUrl(solicitud.id))}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault()
-                      navigate(`/validar/${solicitud.id}`)
+                      navigate(getDetalleSolicitudUrl(solicitud.id))
                     }
                   }}
                   sx={{

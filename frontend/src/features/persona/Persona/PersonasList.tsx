@@ -1,4 +1,4 @@
-import type { Persona, PersonaCreate } from "../types"
+import type { Persona, PersonaCreate } from "./types"
 import { Stack, Divider, Box } from "@mui/material"
 import { ListData } from "@/common/components"
 

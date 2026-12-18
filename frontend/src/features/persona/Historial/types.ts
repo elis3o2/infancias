@@ -1,5 +1,5 @@
 import type { DatosSaludPersona } from "../Salud"
-import type { Persona } from "../types"
+import type { Persona } from "../Persona"
 
 export type FiltrosHistorial = { nombre: string; apellido: string; dni: string; legajo: string }
 

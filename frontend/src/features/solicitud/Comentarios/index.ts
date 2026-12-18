@@ -1,1 +1,1 @@
-export { ComentariosSolicitud } from "./ComentariosSolicitud"
+export { ComentariosSolicitud } from "./components/ComentariosSolicitud"

@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router-dom"
 import type { FiltrosHistorial } from "../types"
 import { BusquedaHistorialForm } from "./BusquedaHistorialForm"
 import { ConsultaHistorial } from "./ConsultaHistorial"
-import { leerFiltrosHistorial } from "./filtros"
+import { leerFiltrosHistorial } from "./utils"
 
 export function BusquedaNinos() {
   const [params, setParams] = useSearchParams()

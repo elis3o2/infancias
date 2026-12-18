@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { TextField } from "@mui/material"
-import { correoEsValido } from "../utils"
+import { correoEsValido } from "./utils"
 
 type Props = {
   correo: string

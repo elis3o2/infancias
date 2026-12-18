@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Alert, Box, Button, Paper, Stack, TextField } from '@mui/material'
 import type { FiltrosHistorial } from "../types"
-import { prepararBusquedaHistorial } from "./filtros"
+import { prepararBusquedaHistorial } from "./utils"
 
 type Props = {
   inicial: FiltrosHistorial

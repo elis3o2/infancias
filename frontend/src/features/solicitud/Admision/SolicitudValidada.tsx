@@ -1,22 +1,18 @@
+import { getListadoSolicitudesUrl } from "../api"
+import type { SolicitudValidadaProps } from "./types"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Button, Stack } from "@mui/material"
 import type { AlertSeverity } from "@/common/types"
 import { AlertMessage } from "@/common/components"
 import { derivarSolicitud } from "./api"
-import type { Solicitud } from "../types"
 import { getSolicitudErrorMessage } from "../utils"
 import { EquipoSelect } from "../Equipo"
-import { DatosSolicitud } from "../Detalle/DatosSolicitud"
-import { PersonasAdmision } from "./PersonasAdmision"
+import { DatosSolicitud } from "../Detalle/components/DatosSolicitud"
+import { PersonasAdmision } from "./components/PersonasAdmision"
 import { usePermisosSolicitud } from "../permissions"
 
-type Props = {
-  solicitud: Solicitud
-  onActualizar: (solicitud: Solicitud) => void
-}
-
-export const SolicitudValidada = ({ solicitud, onActualizar }: Props) => {
+export const SolicitudValidada = ({ solicitud, onActualizar }: SolicitudValidadaProps) => {
   const { puedeDerivar } = usePermisosSolicitud(solicitud)
   const navigate = useNavigate()
   const [equipoId, setEquipoId] = useState<number | null>(null)
@@ -38,7 +34,7 @@ export const SolicitudValidada = ({ solicitud, onActualizar }: Props) => {
     try {
       setDerivando(true)
       await derivarSolicitud(solicitud.id, equipoId)
-      navigate("/solicitud/")
+      navigate(getListadoSolicitudesUrl())
     } catch (error) {
       mostrarAlerta(
         getSolicitudErrorMessage(error, "No se pudo derivar la solicitud."),

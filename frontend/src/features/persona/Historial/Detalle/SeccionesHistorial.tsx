@@ -3,7 +3,7 @@ import { Box, Tab, Tabs } from "@mui/material"
 import type { IntegranteGrupoFamiliar, SolicitudHistorial } from "../types"
 import { GrupoFamiliarHistorial } from "../GrupoFamiliar/GrupoFamiliarHistorial"
 import { IntervencionesHistorial } from "../Intervenciones/IntervencionesHistorial"
-import { intervencionesDelHistorial } from "../Intervenciones/intervenciones"
+import { intervencionesDelHistorial } from "../Intervenciones/utils"
 import { SolicitudesHistorial } from "../Solicitudes/SolicitudesHistorial"
 
 type Props = {

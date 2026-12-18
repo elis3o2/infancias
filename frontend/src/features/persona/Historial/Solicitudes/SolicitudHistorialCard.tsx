@@ -2,7 +2,7 @@ import { Alert, CardActionArea, Chip, Paper, Stack, Typography } from "@mui/mate
 import { Link, useLocation } from "react-router-dom"
 import { formatFechaHora } from "@/common/utils"
 import type { SolicitudHistorial } from "../types"
-import { estadoSolicitudHistorial } from "./estadoSolicitud"
+import { estadoSolicitudHistorial } from "./utils"
 
 export function SolicitudHistorialCard({ solicitud }: { solicitud: SolicitudHistorial }) {
   const estado = estadoSolicitudHistorial(solicitud)

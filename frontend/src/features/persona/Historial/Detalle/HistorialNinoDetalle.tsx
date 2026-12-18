@@ -1,7 +1,7 @@
 import { Stack } from "@mui/material"
 import type { HistorialNino } from "../types"
 import { EstadoGrupoFamiliar } from "../GrupoFamiliar/EstadoGrupoFamiliar"
-import { useGrupoFamiliar } from "../GrupoFamiliar/useGrupoFamiliar"
+import { useGrupoFamiliar } from "../GrupoFamiliar/hooks"
 import { ResumenNino } from "./ResumenNino"
 import { SeccionesHistorial } from "./SeccionesHistorial"
 

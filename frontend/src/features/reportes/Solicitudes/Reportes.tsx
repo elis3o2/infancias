@@ -1,4 +1,4 @@
-import { useReporteSolicitudes } from "./useReporteSolicitudes"
+import { useReporteSolicitudes } from "./hooks"
 import { useState } from 'react'
 import { Alert, Button, CircularProgress, Container, Divider, Stack, Typography } from '@mui/material'
 import { useSearchParams } from 'react-router-dom'
@@ -6,11 +6,11 @@ import { formatFecha } from "@/common/utils"
 
 
 import { leerFiltrosReporte } from "./utils"
-import { EquiposReporte } from "./EquiposReporte"
-import { FiltrosReporteForm } from "./FiltrosReporteForm"
-import { IndicadoresReporte } from "./IndicadoresReporte"
-import { ListadoReporte } from "./ListadoReporte"
-import { ResumenReporte } from "./ResumenReporte"
+import { EquiposReporte } from "./components/EquiposReporte"
+import { FiltrosReporteForm } from "./components/FiltrosReporteForm"
+import { IndicadoresReporte } from "./components/IndicadoresReporte"
+import { ListadoReporte } from "./components/ListadoReporte"
+import { ResumenReporte } from "./components/ResumenReporte"
 
 export function Reportes() {
   const [params, setParams] = useSearchParams()

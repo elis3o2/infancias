@@ -1,4 +1,4 @@
-import type { Persona } from "../types"
+import type { Persona } from "./types"
 import { PersonaList } from "./PersonaList"
 import { TitledCard } from "@/common/components"
 

@@ -1,2 +1,2 @@
-export { ContactoCard } from "./ContactoCard"
-export { ContactoComponent } from "./ContactoComponent"
+export { ContactoCard } from "./components/ContactoCard"
+export { ContactoComponent } from "./components/ContactoComponent"

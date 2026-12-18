@@ -1,8 +1,8 @@
+import type { SolicitudDetalle } from "./types"
 import { useContext } from "react"
 import { AuthContext } from "@/common/context"
 import type { AuthContextType } from "@/common/context/types"
 import { hasAdmision, hasEntrada } from "@/common/utils/permissions"
-import type { SolicitudDetalle } from "./types"
 
 type EstadoSolicitud = Pick<SolicitudDetalle, "equipo" | "validado" | "rechazado">
 type Sesion = Pick<AuthContextType, "authTokens" | "userId" | "equipoId" | "groups">

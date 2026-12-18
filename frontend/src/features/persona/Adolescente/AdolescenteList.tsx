@@ -1,4 +1,4 @@
-import type { AdolescenteCreate, AdolescenteCrud } from "../types"
+import type { AdolescenteCreate, AdolescenteCrud } from "./types"
 import { ListData } from "@/common/components"
 
 
