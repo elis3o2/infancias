@@ -14,7 +14,6 @@ from src.apps.persona.serializers import (
 )
 from src.apps.domicilio.models import Institucion
 from src.apps.domicilio.serializers import DomicilioSerializer, InstitucionSerializer
-from src.permissions import is_admision, is_entrada
 from .services import (
     familiares_validados_solicitud, legajos_solicitud,
     relaciones_solicitud, titulo_solicitud, validar_relaciones_formulario,
@@ -37,7 +36,6 @@ class ArchivoSerializer(serializers.ModelSerializer):
 
 class SolicitudComentarioSerializer(serializers.ModelSerializer):
     usuario_nombre = serializers.CharField(source="usuario.username", read_only=True)
-    puede_editar = serializers.SerializerMethodField()
 
     class Meta:
         model = SolicitudComentario
@@ -48,19 +46,8 @@ class SolicitudComentarioSerializer(serializers.ModelSerializer):
             "fecha_hora_ultmod",
             "usuario",
             "usuario_nombre",
-            "puede_editar",
         ]
         read_only_fields = ["id", "fecha_hora_creacion", "fecha_hora_ultmod", "usuario"]
-
-    def get_puede_editar(self, obj):
-        request = self.context.get("request")
-        return bool(
-            request and is_admision(request.user)
-            and obj.usuario_id == request.user.pk
-            and obj.solicitud.equipo_id == request.user.equipo_id
-            and obj.solicitud.validado and not obj.solicitud.rechazado
-        )
-
 
 class SolicitudListSerializer(serializers.ModelSerializer):
     titulo = serializers.SerializerMethodField()
@@ -149,7 +136,6 @@ class SolicitudCreateSerializer(serializers.ModelSerializer):
 
 class SolicitudReadSerializer(serializers.ModelSerializer):
     comentarios = SolicitudComentarioSerializer(many=True, read_only=True)
-    puede_comentar = serializers.SerializerMethodField()
     adolescentes = AdolescenteReadSerializer(many=True, read_only=True)
     familiares = FamiliarSerializer(many=True, read_only=True)
     familiares_validados = serializers.SerializerMethodField()
@@ -182,16 +168,7 @@ class SolicitudReadSerializer(serializers.ModelSerializer):
             "motivo_rechazo",
             "equipo",
             "comentarios",
-            "puede_comentar",
         ]
-
-    def get_puede_comentar(self, obj):
-        request = self.context.get("request")
-        return bool(
-            request and is_admision(request.user)
-            and obj.equipo_id == request.user.equipo_id
-            and obj.validado and not obj.rechazado
-        )
 
     def get_relaciones_adolescentes(self, obj):
         return RelacionAdolescenteSerializer(relaciones_solicitud(obj), many=True).data
@@ -204,22 +181,6 @@ class SolicitudValReadSerializer(SolicitudReadSerializer):
     """Detalle de solicitudes procesadas con su historial de comentarios."""
 
     adolescentes = AdolescenteReadSerializer(many=True, read_only=True)
-    puede_agregar_personas = serializers.SerializerMethodField()
-    puede_agregar_familiares = serializers.SerializerMethodField()
-
-    class Meta(SolicitudReadSerializer.Meta):
-        fields = [*SolicitudReadSerializer.Meta.fields, "puede_agregar_personas", "puede_agregar_familiares"]
-
-    def get_puede_agregar_personas(self, obj):
-        request = self.context.get("request")
-        return bool(
-            request and (is_entrada(request.user) or is_admision(request.user))
-            and obj.equipo_id == request.user.equipo_id
-            and obj.validado and not obj.rechazado
-        )
-
-    def get_puede_agregar_familiares(self, obj):
-        return self.get_puede_agregar_personas(obj)
 
 
 class SolicitudValidateSerializer(serializers.Serializer):
@@ -303,16 +264,3 @@ class SolicitudReporteSerializer(serializers.ModelSerializer):
             "id", "equipo", "motivo", "fecha_hora_creacion", "validado", "rechazado",
             "cantidad_adolescentes", "cantidad_comentarios", "legajos",
         ]
-
-
-
-class SolicitudRechazarSerializer(serializers.Serializer):
-    motivo = serializers.CharField(max_length=256, error_messages={
-        "required": "El motivo es requerido.", "blank": "El motivo es requerido.",
-    })
-
-
-class SolicitudDerivarSerializer(serializers.Serializer):
-    equipo_id = serializers.IntegerField(min_value=1, max_value=2147483647, error_messages={
-        "required": "El ID del equipo es requerido para derivar.",
-    })

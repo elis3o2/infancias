@@ -1,9 +1,10 @@
-import type { FiltrosHistorial, IntervencionHistorial, SolicitudHistorial } from "./types"
-import { formatFechaHora } from "@/common/utils"
+import type { FiltrosHistorial } from "../types"
 
 export function leerFiltrosHistorial(params: URLSearchParams): FiltrosHistorial {
-  return { nombre: params.get('nombre') ?? '', apellido: params.get('apellido') ?? '',
-    dni: params.get('dni') ?? '', legajo: params.get('legajo') ?? '' }
+  return {
+    nombre: params.get('nombre') ?? '', apellido: params.get('apellido') ?? '',
+    dni: params.get('dni') ?? '', legajo: params.get('legajo') ?? ''
+  }
 }
 
 export function prepararBusquedaHistorial(filtros: FiltrosHistorial): Partial<FiltrosHistorial> {
@@ -22,20 +23,4 @@ export function prepararBusquedaHistorial(filtros: FiltrosHistorial): Partial<Fi
     throw new Error('Ingresá un número de legajo válido, sin letras.')
   }
   return resultado
-}
-
-export function intervencionesDelHistorial(solicitudes: SolicitudHistorial[]): IntervencionHistorial[] {
-  return solicitudes.flatMap((solicitud) => solicitud.comentarios.map((comentario) => ({
-    ...comentario, solicitud: solicitud.id, motivo: solicitud.motivo, equipo: solicitud.equipo,
-  }))).sort((a, b) => Date.parse(b.fecha_hora_creacion) - Date.parse(a.fecha_hora_creacion) || b.id - a.id)
-}
-
-export function estadoSolicitudHistorial(solicitud: SolicitudHistorial) {
-  if (solicitud.rechazado) return { texto: 'Rechazada', color: 'error' as const }
-  if (solicitud.validado) return { texto: 'Validada', color: 'success' as const }
-  return { texto: 'Pendiente', color: 'warning' as const }
-}
-
-export function fechaHistorial(valor: string): string {
-  return formatFechaHora(valor)
 }

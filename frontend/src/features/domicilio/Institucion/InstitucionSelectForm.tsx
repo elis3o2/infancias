@@ -68,10 +68,14 @@ export const InstitucionSelectForm = ({institucion, setInstitucion, tipo }: Prop
             id: value.id,
             nombre: value.nombre,
             tipo: value.tipo,
+            es_rosario: null,
             domicilio: {
                 nombre: value.domicilio.nombre,
-                provincia: null,
+                provincia: value.domicilio.departamento.provincia,
                 departamento: value.domicilio.departamento,
+                id_departamento: value.domicilio.departamento.id,
+                observaciones: value.domicilio.observaciones,
+                domicilio_validado: null,
             },
         }))
     }

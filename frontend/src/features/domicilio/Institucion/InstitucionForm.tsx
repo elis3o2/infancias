@@ -5,6 +5,7 @@ import { ToggleButtonGroup, ToggleButton, Stack, Button } from "@mui/material"
 import { TipoInstitucionComponent } from "./TipoInstitucionComponent"
 import { InstitucionCargaForm } from "./InstitucionCargaForm"
 import { InstitucionSelectForm } from "./InstitucionSelectForm"
+import { institucionFormEsValida } from "../utils"
 
 type Props = {
   institucion: InstitucionFormData
@@ -16,11 +17,7 @@ type Props = {
 
 export const InstitucionForm = ({ institucion, setInstitucion, setFinshInstitucion, onGuardar}: Props) => {
   const [tipo, setTipo] = useState<TipoInstitucion | null>(institucion.tipo)
-  const [institucionValida, setInstitucionValida] = useState(false)
-  
-  const formCompleto =
-    (institucion.modo === "seleccionar" && institucion.id !== null) ||
-    (institucion.modo === "cargar" && institucionValida)
+  const formCompleto = institucionFormEsValida(institucion)
 
   function handleCargar() {
     if (!formCompleto) return
@@ -36,7 +33,6 @@ export const InstitucionForm = ({ institucion, setInstitucion, setFinshInstituci
       tipo: nuevoTipo,
       modo: "seleccionar",
     })
-    setInstitucionValida(false)
   }
 
   const handleModo = (modo: "seleccionar" | "cargar" | null) => {
@@ -47,7 +43,6 @@ export const InstitucionForm = ({ institucion, setInstitucion, setFinshInstituci
       tipo,
       modo,
     })
-    setInstitucionValida(false)
   }
 
 
@@ -77,7 +72,6 @@ export const InstitucionForm = ({ institucion, setInstitucion, setFinshInstituci
             <InstitucionCargaForm
               institucion={institucion}
               setInstitucion={setInstitucion}
-              onValidChange={setInstitucionValida}
             />
           )}
 

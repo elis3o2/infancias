@@ -18,8 +18,14 @@ export const DomicilioForm = ({ onGuardar }: Props) => {
     const [observaciones, setObservaciones] = useState("")
     const [geoSeleccionada, setGeoSeleccionada] = useState<APIGeo1 | null>(null)
 
+    const limpiarSeleccion = () => {
+        setFinishDireccion(false)
+        setCanConfirm(false)
+        setGeoSeleccionada(null)
+    }
+
     const handleConfirmar = () => {
-        if (!geoSeleccionada) return
+        if (!finishDireccion || !canConfirm || !geoSeleccionada) return
         onGuardar({
             nombre: geoSeleccionada.name,
             domicilio_validado: geoSeleccionada,
@@ -31,28 +37,20 @@ export const DomicilioForm = ({ onGuardar }: Props) => {
 
     return (
         <Box>
-            {!finishDireccion && (
-                <DireccionForm
-                    direccion={direccion}
-                    setDireccion={setDireccion}
-                    setFinishDireccion={setFinishDireccion}
-                />
-            )}
+            <DireccionForm
+                direccion={direccion}
+                setDireccion={setDireccion}
+                setFinishDireccion={setFinishDireccion}
+                onEditar={limpiarSeleccion}
+            />
 
             {finishDireccion && direccion != null && (
-                <>
-                    <DireccionForm
-                        direccion={direccion}
-                        setDireccion={setDireccion}
-                        setFinishDireccion={setFinishDireccion}
-                    />
-
                     <SelectDireccion
+                        key={direccion}
                         direccion={direccion}
                         setCanConfirm={setCanConfirm}
                         setGeoSeleccionada={setGeoSeleccionada}
                     />
-                </>
             )}
 
             <Divider
@@ -87,7 +85,7 @@ export const DomicilioForm = ({ onGuardar }: Props) => {
                     <DireccionConfirmarButtons
                         canConfirm={canConfirm}
                         onConfirmar={handleConfirmar}
-                        onLimpiar={() => setFinishDireccion(false)}
+                        onLimpiar={limpiarSeleccion}
                     />
                 )}
 

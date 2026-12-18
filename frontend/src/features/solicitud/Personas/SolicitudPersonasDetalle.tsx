@@ -2,7 +2,6 @@ import { Stack } from "@mui/material"
 import { InstitucionCard } from "@/features/domicilio"
 import type { SolicitudDetalle } from "../types"
 import { AdolescenteDetalle } from "./AdolescenteDetalle"
-import { DatosSinAsignarSolicitud } from "./DatosSinAsignarSolicitud"
 import { RelacionesAdolescentesCard } from "./RelacionesAdolescentesCard"
 import { familiaresDelAdolescente } from "./utils"
 
@@ -21,6 +20,5 @@ export const SolicitudPersonasDetalle = ({ solicitud }: { solicitud: SolicitudDe
         validada={solicitud.validado}
       />
     ))}
-    <DatosSinAsignarSolicitud solicitud={solicitud} />
   </Stack>
 )

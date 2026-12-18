@@ -1,6 +1,7 @@
 import { Box, Chip, Divider, Stack } from "@mui/material"
 import { TitledCard } from "@/common/components"
 import { FamiliarList } from "@/features/persona"
+import { DatosSalud } from "@/features/persona"
 import type { Familiar } from "@/features/persona"
 
 type Props = {
@@ -40,6 +41,11 @@ export const FamiliaresDetalle = ({ familiares, validada = false }: Props) => {
                   />
                 )}
                 <FamiliarList familiar={datos} />
+                {persona && (
+                  <Box sx={{ mt: 2 }}>
+                    <DatosSalud persona={persona} />
+                  </Box>
+                )}
               </Box>
             )
           })}

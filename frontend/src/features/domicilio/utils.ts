@@ -7,6 +7,21 @@ export function esInstitucionExistente(institucion: InstitucionInput):
 }
 
 
+export function institucionFormEsValida(institucion: InstitucionFormData): boolean {
+  if (institucion.tipo === null) return false;
+  if (institucion.modo === "seleccionar") return institucion.id !== null;
+  if (!institucion.nombre.trim() || !institucion.domicilio.nombre.trim()) return false;
+  const domicilio = institucion.domicilio;
+  if (institucion.es_rosario === true) {
+    return domicilio.domicilio_validado !== null && domicilio.id_departamento !== null;
+  }
+  return institucion.es_rosario === false
+    && domicilio.provincia !== null && domicilio.departamento !== null
+    && domicilio.departamento.provincia.id === domicilio.provincia.id
+    && domicilio.id_departamento === domicilio.departamento.id;
+}
+
+
 export function institucionFormToInstitucionInput(institucion: InstitucionFormData): InstitucionInput {
   if (institucion.tipo == null) {
     throw new Error("El tipo de institución es obligatorio");
@@ -19,20 +34,14 @@ export function institucionFormToInstitucionInput(institucion: InstitucionFormDa
     return { id_institucion: institucion.id };
   }
 
-  // modo === "cargar"
-  if (institucion.domicilio.departamento == null) {
-    throw new Error("El departamento del domicilio es obligatorio");
+  if (!institucionFormEsValida(institucion)) {
+    throw new Error("Completá la institución y confirmá su domicilio y ubicación.");
   }
 
   return {
     nombre: institucion.nombre,
     id_tipo: institucion.tipo.id,
-    domicilio: domicilioFormToDomicilioInput({
-      nombre: institucion.domicilio.nombre,
-      observaciones: null,
-      id_departamento: institucion.domicilio.departamento.id,
-      domicilio_validado: null,
-    }),
+    domicilio: domicilioFormToDomicilioInput(institucion.domicilio),
   };
 }
 

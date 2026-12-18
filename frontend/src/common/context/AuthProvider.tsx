@@ -2,31 +2,28 @@ import { useState } from "react"
 import type { ReactNode } from "react"
 import { AuthContext } from "./AuthContext"
 import type { InitializeAuthData } from "./types"
-import { readStoredTokens, readStoredUsername, storeTokens, storeUsername, clearSession, type AuthTokens } from "@/common/session"
+import { readStoredSession, storeSession, clearSession } from "@/common/session"
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [authTokens, setAuthTokens] = useState<AuthTokens | null>(readStoredTokens)
-  const [username, setUsername] = useState<string | null>(readStoredUsername)
+  const [{ authTokens, usuario }, setSession] = useState(readStoredSession)
 
   const initializeAuth = (data: InitializeAuthData) => {
-    const tokens: AuthTokens = { access: data.access, refresh: data.refresh }
-    setAuthTokens(tokens)
-    storeTokens(tokens)
-
-    if (data.username) {
-      setUsername(data.username)
-      storeUsername(data.username)
-    }
+    setSession(storeSession(data))
   }
 
   const logout = () => {
-    setAuthTokens(null)
-    setUsername(null)
     clearSession()
+    setSession({ authTokens: null, usuario: null })
   }
 
   return (
-    <AuthContext.Provider value={{ authTokens, initializeAuth, username, logout }}>
+    <AuthContext.Provider value={{
+      authTokens, initializeAuth, logout,
+      username: usuario?.username ?? null,
+      userId: usuario?.user_id ?? null,
+      equipoId: usuario?.equipo_id ?? null,
+      groups: usuario?.groups ?? [],
+    }}>
       {children}
     </AuthContext.Provider>
   )

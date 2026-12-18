@@ -1,25 +1,26 @@
 """Historial de domicilios y teléfonos, sin duplicar contactos existentes."""
+
 from django.utils import timezone
+
+from src.apps.domicilio.models import Domicilio
 from src.apps.domicilio.services import crear_domicilio
+
 from ..models import Persona, PersonaDomicilio, PersonaTelefono
+from ..types import DatosSerializer
 
 
-def actualizar_domicilio(persona: Persona, domicilio) -> None:
+def actualizar_domicilio(persona: Persona, domicilio: Domicilio | None) -> None:
 
     if domicilio is None:
         return
 
     ultimo_domicilio = (
-        PersonaDomicilio.objects
-        .filter(persona=persona)
+        PersonaDomicilio.objects.filter(persona=persona)
         .order_by("-fecha_carga")
         .first()
     )
 
-    if (
-        ultimo_domicilio is None
-        or ultimo_domicilio.domicilio_id != domicilio.id
-    ):
+    if ultimo_domicilio is None or ultimo_domicilio.domicilio_id != domicilio.id:
         PersonaDomicilio.objects.create(
             persona=persona,
             domicilio=domicilio,
@@ -45,7 +46,11 @@ def actualizar_telefono(persona: Persona, telefono: str | None) -> None:
         )
 
 
-def procesar_datos_persona(persona: Persona, domicilio_data, telefono: str | None):
+def procesar_datos_persona(
+    persona: Persona,
+    domicilio_data: DatosSerializer | None,
+    telefono: str | None,
+) -> Domicilio | None:
     domicilio = None
 
     if domicilio_data is not None:

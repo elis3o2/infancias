@@ -91,7 +91,7 @@ CREATE TABLE IF NOT EXISTS domicilio (
 
 CREATE TABLE IF NOT EXISTS tipo_institucion (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(64) NOT NULL
+    nombre VARCHAR(128) NOT NULL
 );
 
 

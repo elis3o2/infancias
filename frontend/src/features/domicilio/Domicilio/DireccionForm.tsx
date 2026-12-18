@@ -6,9 +6,10 @@ type Props = {
     direccion: string
     setDireccion: Setter<string>
     setFinishDireccion: Setter<boolean>
+    onEditar: () => void
 }
 
-export const DireccionForm = ({direccion, setDireccion, setFinishDireccion}: Props) => {
+export const DireccionForm = ({direccion, setDireccion, setFinishDireccion, onEditar}: Props) => {
     const [escribiendo, setEscribiendo] = useState(direccion)
 
     function  handleBuscar() {
@@ -23,7 +24,7 @@ export const DireccionForm = ({direccion, setDireccion, setFinishDireccion}: Pro
                 label="Domicilio"
                 placeholder="Ej: Av. Pellegrini 1234"
                 value={escribiendo}
-                onChange={(e) => setEscribiendo(e.target.value)}
+                onChange={(e) => { setEscribiendo(e.target.value); onEditar() }}
                 fullWidth
                 variant="outlined"
                 size="small"

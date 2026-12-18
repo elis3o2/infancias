@@ -4,17 +4,16 @@ import type { SaludConsulta } from "./datosSalud"
 
 export function DatosSalud({ persona }: { persona: SaludConsulta }) {
   const salud = obtenerDatosSalud(persona)
-  const campos = [
+  const campos: [string, string | number][] = [
     ["Historia clínica individual (HC)", salud.hc ?? "Sin historia clínica"],
     ["Historia clínica familiar (HCF)", salud.hcf ?? "Sin informar"],
-    ...indicadoresSalud.map(([campo, etiqueta]) => [
+    ...indicadoresSalud.map(([campo, etiqueta]): [string, string] => [
       etiqueta, salud[campo] === undefined ? "Sin informar" : salud[campo] ? "Sí" : "No",
     ]),
   ]
   return (
     <Box component="section" aria-label="Datos de salud de solo lectura">
       <Typography variant="subtitle2">Datos de salud</Typography>
-      <Typography variant="caption" color="text.secondary">Datos consultados · Solo lectura</Typography>
       <Box component="dl" sx={{ display: "grid", m: 0, mt: 1,
         gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))", lg: "repeat(3, minmax(0, 1fr))" }, gap: 1 }}>
         {campos.map(([etiqueta, valor]) => (

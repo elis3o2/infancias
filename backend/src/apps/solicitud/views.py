@@ -5,6 +5,7 @@ from django.http import HttpResponse
 from django.utils.http import content_disposition_header
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
@@ -12,13 +13,13 @@ from rest_framework.views import APIView
 
 from rest_framework.permissions import IsAuthenticated
 from src.permissions import ReadOnly
-from .models import MotivoSolicitud, Solicitud
+from .models import Archivo, MotivoSolicitud, Solicitud
 from .permissions import SolicitudPermission
 from .serializers import (
     AdolescenteAdmisionSerializer, ArchivoSerializer, FamiliarAdmisionSerializer,
     FiltrosReporteSerializer, MotivoSolicitudSerializer,
-    SolicitudComentarioSerializer, SolicitudCreateSerializer, SolicitudDerivarSerializer,
-    SolicitudListSerializer, SolicitudReadSerializer, SolicitudRechazarSerializer,
+    SolicitudComentarioSerializer, SolicitudCreateSerializer,
+    SolicitudListSerializer, SolicitudReadSerializer,
     SolicitudReporteSerializer, SolicitudValidateSerializer, SolicitudValReadSerializer,
 )
 from .services import (
@@ -52,9 +53,10 @@ class SolicitudViewSet(viewsets.ModelViewSet):
         return SolicitudReadSerializer
 
     def get_queryset(self):
-
-        return Solicitud.objects.all().filter(equipo_id=self.request.user.equipo_id)
-        
+        solicitudes = Solicitud.objects.all()
+        if self.action == "retrieve":
+            return solicitudes
+        return solicitudes.filter(equipo_id=self.request.user.equipo_id)
 
     def retrieve(self, request, *args, **kwargs):
         solicitud = self.get_object()
@@ -142,11 +144,11 @@ class SolicitudViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["put"])
     def rechazar(self, request, pk=None):
         solicitud = self.get_object()
-        serializer = SolicitudRechazarSerializer(data={
-            "motivo": request.data.get("motivo") or request.query_params.get("motivo") or "",
-        })
-        serializer.is_valid(raise_exception=True)
-        solicitud = rechazar_solicitud(solicitud=solicitud, **serializer.validated_data)
+        motivo = request.data.get("motivo") or request.query_params.get("motivo") or ""
+        motivo = str(motivo).strip()
+        if not motivo:
+            raise ValidationError({"motivo": ["El motivo es requerido."]})
+        solicitud = rechazar_solicitud(solicitud=solicitud, motivo=motivo)
         return Response(
             SolicitudValReadSerializer(solicitud, context={"request": request}).data
         )
@@ -156,9 +158,9 @@ class SolicitudViewSet(viewsets.ModelViewSet):
     def derivar(self, request, pk=None):
         solicitud = self.get_object()
         equipo_id = request.data.get("equipo_id") or request.query_params.get("equipo_id")
-        serializer = SolicitudDerivarSerializer(data={"equipo_id": equipo_id} if equipo_id else {})
-        serializer.is_valid(raise_exception=True)
-        derivar_solicitud(solicitud=solicitud, **serializer.validated_data)
+        if not equipo_id:
+            raise ValidationError({"equipo_id": ["El ID del equipo es requerido para derivar."]})
+        derivar_solicitud(solicitud=solicitud, equipo_id=equipo_id)
         return Response(status=status.HTTP_200_OK)
 
 
@@ -235,6 +237,7 @@ class SolicitudViewSet(viewsets.ModelViewSet):
 
 
 class ArchivoViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Archivo.objects.all()
     serializer_class = ArchivoSerializer
     permission_classes = [IsAuthenticated]
 

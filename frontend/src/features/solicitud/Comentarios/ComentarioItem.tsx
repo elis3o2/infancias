@@ -1,8 +1,9 @@
-import { useState } from "react"
+import { useContext, useState } from "react"
 import { Button, Paper, Stack, Typography } from "@mui/material"
 import type { SolicitudComentario } from "../types"
 import { ComentarioFormulario } from "./ComentarioFormulario"
 import { formatFechaHora } from "@/common/utils"
+import { AuthContext } from "@/common/context"
 
 type Props = {
   comentario: SolicitudComentario
@@ -12,7 +13,8 @@ type Props = {
 
 export function ComentarioItem({ comentario, habilitado, onEditar }: Props) {
   const [editando, setEditando] = useState(false)
-  const puedeEditar = habilitado && comentario.puede_editar
+  const { userId } = useContext(AuthContext)
+  const puedeEditar = habilitado && userId !== null && comentario.usuario === userId
   return (
     <Paper component="article" variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 2 }}>
       <Stack spacing={1.5}>

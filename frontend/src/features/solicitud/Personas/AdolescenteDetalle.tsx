@@ -3,6 +3,7 @@ import { TitledCard } from "@/common/components"
 import { InstitucionesList } from "@/features/domicilio"
 import { AdolescenteCard } from "@/features/persona"
 import { PersonaCard } from "@/features/persona"
+import { DatosSalud } from "@/features/persona"
 import type { Familiar } from "@/features/persona"
 import type { AdolescenteSolicitud } from "../types"
 import { FamiliaresDetalle } from "./FamiliaresDetalle"
@@ -43,7 +44,10 @@ export const AdolescenteDetalle = ({ adolescente, familiares, validada }: Props)
     <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" }, gap: 2 }}>
       <Stack spacing={2} sx={{ minWidth: 0 }}>
         {validada && adolescente.persona ? (
-          <PersonaCard persona={adolescente.persona} titulo="Datos del niño, niña o adolescente validado" />
+          <>
+            <PersonaCard persona={adolescente.persona} titulo="Datos del niño, niña o adolescente validado" />
+            <DatosSalud persona={adolescente.persona} />
+          </>
         ) : (
           <AdolescenteCard adolescente={adolescente} />
         )}

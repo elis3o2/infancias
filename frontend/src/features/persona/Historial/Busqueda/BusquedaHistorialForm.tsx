@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Alert, Box, Button, Paper, Stack, TextField } from '@mui/material'
-import type { FiltrosHistorial } from "./types"
-import { prepararBusquedaHistorial } from "./utils"
+import type { FiltrosHistorial } from "../types"
+import { prepararBusquedaHistorial } from "./filtros"
 
 type Props = {
   inicial: FiltrosHistorial
@@ -24,8 +24,12 @@ export function BusquedaHistorialForm({ inicial, onBuscar, onLimpiar }: Props) {
           {(['nombre', 'apellido', 'dni', 'legajo'] as const).map((campo) => (
             <TextField key={campo} fullWidth label={{ nombre: 'Nombre', apellido: 'Apellido', dni: 'Documento (DNI)', legajo: 'Número de legajo' }[campo]}
               value={filtros[campo]} onChange={(event) => { setFiltros({ ...filtros, [campo]: event.target.value }); setError('') }}
-              slotProps={{ htmlInput: { maxLength: campo === 'dni' ? 9 : campo === 'legajo' ? 10 : 64,
-                inputMode: campo === 'dni' || campo === 'legajo' ? 'numeric' : 'text' } }} />
+              slotProps={{
+                htmlInput: {
+                  maxLength: campo === 'dni' ? 9 : campo === 'legajo' ? 10 : 64,
+                  inputMode: campo === 'dni' || campo === 'legajo' ? 'numeric' : 'text'
+                }
+              }} />
           ))}
         </Box>
         {error && <Alert severity="warning">{error}</Alert>}

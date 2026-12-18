@@ -1,0 +1,20 @@
+import { Chip, Paper, Stack, Typography } from "@mui/material"
+import { formatFechaHora } from "@/common/utils"
+import type { IntervencionHistorial } from "../types"
+
+export function IntervencionHistorialCard({ intervencion }: { intervencion: IntervencionHistorial }) {
+  return (
+    <Paper component="article" variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 3 }}>
+      <Stack spacing={1.5}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{intervencion.usuario_nombre}</Typography>
+          <Chip size="small" variant="outlined" label={`Solicitud #${intervencion.solicitud}`} />
+        </Stack>
+        <Typography variant="body2" color="text.secondary">{intervencion.motivo} · Equipo actual de la solicitud: {intervencion.equipo}</Typography>
+        <Typography variant="caption">Creado: {formatFechaHora(intervencion.fecha_hora_creacion)}</Typography>
+        {intervencion.fecha_hora_ultmod !== intervencion.fecha_hora_creacion && <Typography variant="caption" color="text.secondary">Editado: {formatFechaHora(intervencion.fecha_hora_ultmod)}</Typography>}
+        <Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{intervencion.comentario}</Typography>
+      </Stack>
+    </Paper>
+  )
+}

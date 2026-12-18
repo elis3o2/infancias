@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react"
-import { consultarHistoriasPorEtapas, historiaResuelta, historiasFamiliares, type HistoriasConsultadas } from "./historiasClinicas"
-import type { SaludConsulta } from "./datosSalud"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { consultarHistoriasPorEtapas, historiaResuelta, historiasFamiliares, seleccionarHistorias, type HistoriasConsultadas } from "./historiasClinicas"
+import type { SaludConsulta } from "../DatosSalud/datosSalud"
 
 /** Caché efímera de esta pantalla, cancelable y con reintento solo de HCF fallidas. */
 export function useHistoriasClinicas(personas: readonly (SaludConsulta | null | undefined)[], habilitada = true) {
-  const [consultas, setConsultas] = useState<HistoriasConsultadas>(new Map())
-  const cache = useRef(consultas)
+  const [cacheConsultas, setConsultas] = useState<HistoriasConsultadas>(new Map())
+  const cache = useRef(cacheConsultas)
   const control = useRef<AbortController | null>(null)
   const [revision, setRevision] = useState(0)
   const clave = historiasFamiliares(personas).sort((a, b) => a - b).join(",")
@@ -21,10 +21,11 @@ export function useHistoriasClinicas(personas: readonly (SaludConsulta | null | 
     return () => actual.abort()
   }, [clave, habilitada, revision])
 
-  const hcfs = clave ? clave.split(",").map(Number) : []
+  const hcfs = useMemo(() => clave ? clave.split(",").map(Number) : [], [clave])
+  const consultas = useMemo(() => seleccionarHistorias(hcfs, cacheConsultas), [hcfs, cacheConsultas])
   const pendientes = hcfs.filter((hcf) => !historiaResuelta(hcf, consultas))
   const cargando = habilitada && pendientes.some((hcf) => !consultas.has(hcf))
-  const error = pendientes.some((hcf) => consultas.has(hcf))
+  const error = habilitada && pendientes.some((hcf) => consultas.has(hcf))
 
   function reiniciar(soloErrores = false) {
     control.current?.abort()

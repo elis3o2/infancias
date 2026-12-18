@@ -1,6 +1,6 @@
 import axios from 'axios'
 import type { AxiosInstance, AxiosRequestConfig, AxiosError, AxiosResponse } from 'axios'
-import { readStoredTokens, storeTokens, clearTokens } from "@/common/session"
+import { readStoredTokens, storeTokens, clearSession } from "@/common/session"
 import { APP_BASE_PATH } from "../appBasePath"
 
 interface RetryableRequestConfig extends AxiosRequestConfig {
@@ -89,7 +89,7 @@ axiosClient.interceptors.response.use(
         orig.headers = { ...orig.headers, Authorization: `Bearer ${newAccess}` };
         return axiosClient(orig);
       } catch (refreshError) {
-        clearTokens();
+        clearSession();
         window.location.href = `${APP_BASE_PATH}login/`;
         queue.forEach((p) => p.rej(refreshError));
         queue = [];
