@@ -38,12 +38,12 @@ class ArchivoIntegracionSerializer(serializers.Serializer):
     tipo = serializers.SerializerMethodField()
     tamaño = serializers.IntegerField(source="tamano")
     code = serializers.IntegerField(source="pk")
-    hash = serializers.SerializerMethodField()
+    token = serializers.SerializerMethodField()
 
     def get_tipo(self, obj):
         return obj.tipo_mime or "application/octet-stream"
 
-    def get_hash(self, obj):
+    def get_token(self, obj):
         return crear_token_archivo(obj)
 
 
