@@ -18,7 +18,7 @@ def leer_hash_archivo(token):
     try:
         datos = signing.loads(
             token, salt=SALT_ARCHIVO,
-            max_age=settings.INTEGRACION_ARCHIVO_TTL,
+            max_age=settings.ARCHIVO_TIME,
         )
         if not isinstance(datos, dict) or any(
             type(datos.get(campo)) is not int or datos[campo] < 1
