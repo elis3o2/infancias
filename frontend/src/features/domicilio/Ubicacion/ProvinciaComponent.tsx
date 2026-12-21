@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Autocomplete, TextField } from "@mui/material"
-import type { Provincia } from "../types"
+import type { Provincia } from "../Domicilio"
 import { getProvincias } from "./api"
 
 

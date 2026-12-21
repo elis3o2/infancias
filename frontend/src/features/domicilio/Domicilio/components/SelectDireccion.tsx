@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react"
 import { Box, List, ListItemButton, ListItemText, Alert } from "@mui/material"
-import { Mapa } from "../Geolocalizacion"
-import { getGeo } from "../Geolocalizacion"
-import type { APIGeo1 } from "../Geolocalizacion"
+import { Mapa, getGeo } from "../../Geolocalizacion"
+import type { APIGeo1 } from "../../Geolocalizacion"
 
 type Props = {
     direccion: string;

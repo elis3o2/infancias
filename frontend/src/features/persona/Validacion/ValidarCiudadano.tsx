@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Stack } from "@mui/material"
-import type { PersonaCreate } from "../types"
+import type { PersonaCreate } from "../Persona"
 import type { Ciudadano } from "../Consulta"
 import { TitledCard } from "@/common/components"
 import { LegajoForm } from "./LegajoForm"

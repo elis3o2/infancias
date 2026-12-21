@@ -5,7 +5,8 @@ import type { Setter } from "@/common/types"
 import { DepartamentoComponent, ProvinciaComponent } from "../../Ubicacion"
 import { DomicilioForm } from "../../Domicilio/components/DomicilioForm"
 import { DomicilioView } from "../../Domicilio/components/DomicilioView"
-import { InstitucionInicial, type DomicilioFormData, type InstitucionFormData } from "../types"
+import type { DomicilioFormData } from "../../Domicilio"
+import { InstitucionInicial, type InstitucionFormData } from "../types"
 
 type Props = {
   institucion: InstitucionFormData

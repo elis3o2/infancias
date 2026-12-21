@@ -1,5 +1,5 @@
 import { http } from "@/common/api"
-import type { Vinculo } from "../types"
+import type { Vinculo } from "./types"
 
 
 export const getVinculos = (): Promise<Vinculo[]> => {

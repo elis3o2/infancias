@@ -1,3 +1,6 @@
 export { AdolescenteCard } from "./AdolescenteCard"
 export { AdolescenteForm } from "./AdolescenteForm"
 export { AdolescenteList } from "./AdolescenteList"
+export type { AdolescenteCreate, AdolescenteCrud, AdolescenteInput, RelacionAdolescenteInput } from "./types"
+export { AdolescenteInicial } from "./types"
+export { adolescenteCreateToAdolescenteInput } from "./utils"

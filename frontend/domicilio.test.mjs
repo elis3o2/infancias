@@ -16,10 +16,10 @@ before(async () => {
     server: { middlewareMode: true, hmr: false },
     optimizeDeps: { noDiscovery: true, include: [] }, appType: 'custom',
   })
-  ;({ InstitucionInicial } = await server.ssrLoadModule('/src/features/domicilio/types.ts'))
-  ;({ InstitucionForm } = await server.ssrLoadModule('/src/features/domicilio/Institucion/InstitucionForm.tsx'))
-  ;({ institucionFormEsValida, institucionFormToInstitucionInput } = await server.ssrLoadModule('/src/features/domicilio/utils.ts'))
-  ;({ prepararInstitucion } = await server.ssrLoadModule('/src/features/solicitud/Creacion/formPayload.ts'))
+  ;({ InstitucionInicial } = await server.ssrLoadModule('/src/features/domicilio/Institucion/types.ts'))
+  ;({ InstitucionForm } = await server.ssrLoadModule('/src/features/domicilio/Institucion/components/InstitucionForm.tsx'))
+  ;({ institucionFormEsValida, institucionFormToInstitucionInput } = await server.ssrLoadModule('/src/features/domicilio/Institucion/utils.ts'))
+  ;({ prepararInstitucion } = await server.ssrLoadModule('/src/features/solicitud/Creacion/utils.ts'))
 })
 after(async () => { await server?.close() })
 

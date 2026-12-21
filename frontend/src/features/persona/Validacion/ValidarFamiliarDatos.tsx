@@ -1,10 +1,11 @@
 import { Alert, Box, Button, Stack, Typography } from "@mui/material"
-import type { Familiar, PersonaCreate } from "../types"
+import type { Familiar } from "../Familiar"
+import type { PersonaCreate } from "../Persona"
 import type { FamiliarResp, PersonaResp } from "../Consulta"
 import type { DomicilioFormData } from "@/features/domicilio"
 import { FamiliarList } from "../Familiar"
 import { CiudadanoList } from "./CiudadanoList"
-import { ciudadanoToPersona, personaRegistradaAFormulario as personaRegistrada } from "../utils"
+import { ciudadanoToPersona, personaRegistradaAFormulario as personaRegistrada } from "../Persona"
 import { DatosPersonaEncontrada } from "./DatosPersonaEncontrada"
 import { AccionesValidacion } from "./AccionesValidacion"
 

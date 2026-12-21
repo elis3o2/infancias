@@ -19,8 +19,8 @@ before(async () => {
     appType: 'custom',
   })
   const root = '/src/features/persona/Historial'
-  filtros = await server.ssrLoadModule(`${root}/Busqueda/filtros.ts`)
-  intervenciones = await server.ssrLoadModule(`${root}/Intervenciones/intervenciones.ts`)
+  filtros = await server.ssrLoadModule(`${root}/Busqueda/utils.ts`)
+  intervenciones = await server.ssrLoadModule(`${root}/Intervenciones/utils.ts`)
   componentes = await server.ssrLoadModule(`${root}/index.ts`)
   ;({ HistorialNinoDetalle: Detalle } = await server.ssrLoadModule(`${root}/Detalle/HistorialNinoDetalle.tsx`))
   ;({ GrupoFamiliarHistorial: GrupoFamiliar } = await server.ssrLoadModule(`${root}/GrupoFamiliar/GrupoFamiliarHistorial.tsx`))

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getDepartamento } from "./api"
-import type { Departamento, Provincia } from "../types"
+import type { Departamento, Provincia } from "../Domicilio"
 
 type Props = {
   id: number | null

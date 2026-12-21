@@ -1,5 +1,5 @@
 import { http } from "@/common/api"
-import type { Departamento, Provincia } from "../types"
+import type { Departamento, Provincia } from "../Domicilio"
 
 
 export const getProvincias = () : Promise<Provincia[]> => {

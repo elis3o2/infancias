@@ -1,4 +1,5 @@
-import type { AdolescenteCrud, PersonaCreate } from "../types"
+import type { AdolescenteCrud } from "../Adolescente"
+import type { PersonaCreate } from "../Persona"
 import type { Ciudadano, PersonaResp, RelacionResp, SolicitudResp } from "../Consulta"
 
 import { Alert, Box, Button, Stack, Typography } from "@mui/material"
@@ -7,7 +8,7 @@ import { TitledCard } from "@/common/components"
 import { AdolescenteList } from "../Adolescente"
 import { AdolescenteDatosCargados } from "./AdolescentaDatosCargados"
 import { ValidarCiudadano } from "./ValidarCiudadano"
-import { ciudadanoToPersona, personaRegistradaAFormulario } from "../utils"
+import { ciudadanoToPersona, personaRegistradaAFormulario } from "../Persona"
 
 
 type Props = {
