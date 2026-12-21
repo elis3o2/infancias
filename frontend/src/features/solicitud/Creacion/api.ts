@@ -1,7 +1,5 @@
 import { http } from "@/common/api"
 import type { SolicitudCreate, SolicitudDetalle } from "../types"
-import { SOLICITUDES_URL } from "../endpoint"
-
 
 /** Serializes the request and its attachments using the names expected by the API. */
 export const postSolicitud = (solicitud: SolicitudCreate): Promise<SolicitudDetalle> => {
@@ -24,7 +22,7 @@ export const postSolicitud = (solicitud: SolicitudCreate): Promise<SolicitudDeta
   })
 
   // Quita el JSON predeterminado para que el navegador genere el multipart y su boundary.
-  return http.post<SolicitudDetalle>(SOLICITUDES_URL, formData, {
+  return http.post<SolicitudDetalle>("solicitud/solicitud/", formData, {
     headers: { "Content-Type": undefined },
   }).then(({ data }) => data)
 }

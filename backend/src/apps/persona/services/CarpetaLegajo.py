@@ -1,6 +1,9 @@
 """Numeración manual/automática y carpeta compartida, sin mover legajos existentes."""
+
 from rest_framework.exceptions import ValidationError
+
 from ..models import Carpeta, Legajo, Persona
+from ..types import CarpetaInput, LegajoInput
 
 # Compatibilidad con las columnas históricas; no se exponen letras al operador.
 MARCADOR_RECIBIDO = "A"
@@ -46,7 +49,11 @@ def _resolver_legajo(numero: int | None, carpeta: Carpeta) -> Legajo:
     )
 
 
-def resolver_legajo(legajo_data=None, carpeta_data=None, carpeta_adolescente=None) -> Legajo:
+def resolver_legajo(
+    legajo_data: LegajoInput | None = None,
+    carpeta_data: CarpetaInput | None = None,
+    carpeta_adolescente: Carpeta | None = None,
+) -> Legajo:
     """Resuelve los números de legajo y carpeta sin usar letras de la interfaz."""
     # Los hermanos mantienen la carpeta del adolescente validado. El número
     # de carpeta que pudieran enviar no reemplaza esa asociación familiar.
@@ -65,15 +72,19 @@ def resolver_legajo(legajo_data=None, carpeta_data=None, carpeta_adolescente=Non
     return _resolver_legajo(numero_legajo, carpeta)
 
 
-def resolver_legajos_solicitud(personas_datos: list[tuple[Persona, dict | None]]) -> None:
+def resolver_legajos_solicitud(
+    personas_datos: list[tuple[Persona, LegajoInput | None]],
+) -> None:
     """Asigna los legajos al final, sin mover legajos entre carpetas existentes."""
-    carpetas = {}
-    legajos = []
-    personas_recibidas = set()
-    numeros_recibidos = set()
+    carpetas: dict[int, Carpeta] = {}
+    legajos: list[tuple[Persona, Legajo | None, int | None]] = []
+    personas_recibidas: set[int] = set()
+    numeros_recibidos: set[int] = set()
     for persona, datos in personas_datos:
         if persona.id in personas_recibidas:
-            raise ValidationError({"adolescentes": "Una misma persona figura en dos adolescentes."})
+            raise ValidationError(
+                {"adolescentes": "Una misma persona figura en dos adolescentes."}
+            )
         personas_recibidas.add(persona.id)
         datos = datos or {}
         numero = datos.get("id_insert")
@@ -82,7 +93,9 @@ def resolver_legajos_solicitud(personas_datos: list[tuple[Persona, dict | None]]
 
         if numero is not None:
             if numero in numeros_recibidos:
-                raise ValidationError({"legajo": "Un mismo legajo no puede asignarse a dos adolescentes."})
+                raise ValidationError(
+                    {"legajo": "Un mismo legajo no puede asignarse a dos adolescentes."}
+                )
             numeros_recibidos.add(numero)
 
         if datos.get("id") is not None:
@@ -97,15 +110,26 @@ def resolver_legajos_solicitud(personas_datos: list[tuple[Persona, dict | None]]
             if legajo is not None and (
                 legajo.id_insert != numero or legajo.letra != MARCADOR_RECIBIDO
             ):
-                raise ValidationError({"legajo": "El número informado no coincide con el legajo existente."})
+                raise ValidationError(
+                    {
+                        "legajo": "El número informado no coincide con el legajo existente."
+                    }
+                )
             if legajo is None:
-                legajo = Legajo.objects.filter(
-                    id_insert=numero, letra=MARCADOR_RECIBIDO,
-                ).order_by("id").first()
+                legajo = (
+                    Legajo.objects.filter(
+                        id_insert=numero,
+                        letra=MARCADOR_RECIBIDO,
+                    )
+                    .order_by("id")
+                    .first()
+                )
 
         if legajo is not None:
             if Persona.objects.filter(legajo=legajo).exclude(pk=persona.id).exists():
-                raise ValidationError({"legajo": "El legajo ya pertenece a otra persona."})
+                raise ValidationError(
+                    {"legajo": "El legajo ya pertenece a otra persona."}
+                )
             carpetas[legajo.carpeta_id] = legajo.carpeta
 
         if numero_carpeta is not None:
@@ -115,19 +139,25 @@ def resolver_legajos_solicitud(personas_datos: list[tuple[Persona, dict | None]]
         legajos.append((persona, legajo, numero))
 
     if len(carpetas) > 1:
-        raise ValidationError({
-            "legajo": "Los adolescentes tienen carpetas distintas. Debe resolver el conflicto antes de validar."
-        })
+        raise ValidationError(
+            {
+                "legajo": "Los adolescentes tienen carpetas distintas. Debe resolver el conflicto antes de validar."
+            }
+        )
     if not legajos:
         return
 
     carpeta = next(iter(carpetas.values())) if carpetas else _resolver_carpeta(None)
-    usados = set()
+    usados: set[int] = set()
     for persona, legajo, numero in legajos:
         if legajo is None:
             legajo = _resolver_legajo(numero, carpeta)
         if legajo.carpeta_id != carpeta.id or legajo.id in usados:
-            raise ValidationError({"legajo": "No se pudo asignar un legajo individual en la carpeta compartida."})
+            raise ValidationError(
+                {
+                    "legajo": "No se pudo asignar un legajo individual en la carpeta compartida."
+                }
+            )
         usados.add(legajo.id)
         if persona.legajo_id != legajo.id:
             persona.legajo = legajo

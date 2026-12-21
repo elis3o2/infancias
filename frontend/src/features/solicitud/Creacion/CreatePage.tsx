@@ -1,16 +1,15 @@
 import { useEffect } from "react"
 import { Alert, Box, Button, Stack, Typography } from "@mui/material"
 import { AlertMessage } from "@/common/components"
-import { Footer } from "@/common/layouts"
-import { Header } from "@/common/layouts"
+import { Footer, Header } from "@/common/layouts"
 import { ArchivoComponent } from "../Archivo"
 import { ContactoComponent } from "../Contacto"
 import { SolicitudComponent } from "../Motivo"
-import { AdolescentesSection } from "./AdolescentesSection"
-import { FamiliaresSection } from "./FamiliaresSection"
-import { useSolicitudCreate } from "./useSolicitudCreate"
+import { AdolescentesSection } from "./components/AdolescentesSection"
+import { FamiliaresSection } from "./components/FamiliaresSection"
+import { useSolicitudCreate } from "./hooks"
 import { InstitucionComponent } from "@/features/domicilio"
-import { ReferenciasSection } from "./ReferenciasSection"
+import { ReferenciasSection } from "./components/ReferenciasSection"
 
 const grupo = { m: 0, p: 0, border: 0, minWidth: 0, width: "100%" }
 

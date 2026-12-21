@@ -1,4 +1,4 @@
-import type { Familiar } from "@/features/persona"
+import type { Familiar } from "@/features/persona/Familiar/types"
 import type { AdolescenteSolicitud, SolicitudDetalle } from "../types"
 
 export const nombreDelAdolescente = (adolescente: AdolescenteSolicitud): string => {

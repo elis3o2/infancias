@@ -1,11 +1,9 @@
-import { getCiudadanoData } from "@/features/persona"
-import { ciudadanoToPersona, personaRegistradaAFormulario } from "@/features/persona"
-import type { PersonaCreate } from "@/features/persona"
-import { familiarValidacionInput } from "../personasPayload"
-import type { AdolescenteAdmisionInput, FamiliarAdmisionInput } from "../contracts"
-
-export type TipoAltaAdmision = "familiar" | "adolescente"
-export type PersonaConsultada = { persona: PersonaCreate; legajoRegistrado: boolean }
+import type { TipoAltaAdmision, PersonaConsultada } from "./types"
+import { getCiudadanoData } from "@/features/persona/Consulta/api"
+import { ciudadanoToPersona, personaRegistradaAFormulario } from "@/features/persona/Persona/utils"
+import type { PersonaCreate } from "@/features/persona/Persona/types"
+import { familiarValidacionInput } from "../utils"
+import type { AdolescenteAdmisionInput, FamiliarAdmisionInput } from "../types"
 
 export async function consultarPersonaAdmision(
   tipo: TipoAltaAdmision, dni: string, sexo: "M" | "F" | "X",

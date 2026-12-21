@@ -1,26 +1,63 @@
 import type { Equipo } from "./Equipo"
-import type { Institucion, InstitucionInput } from "@/features/domicilio"
-import type { AdolescenteCrud, AdolescenteInput, Familiar, Persona, RelacionAdolescenteInput, Vinculo } from "@/features/persona"
+import type { DomicilioInput } from "@/features/domicilio/Domicilio/types"
+import type { Institucion, InstitucionInput } from "@/features/domicilio/Institucion/types"
+import type { AdolescenteCrud, AdolescenteInput, RelacionAdolescenteInput } from "@/features/persona/Adolescente/types"
+import type { Familiar } from "@/features/persona/Familiar/types"
+import type { Persona } from "@/features/persona/Persona/types"
+import type { DatosSaludPersona } from "@/features/persona/Salud/types"
+import type { Vinculo } from "@/features/persona/Vinculo/types"
+import type { ArchivoSimple } from "./Archivo/types"
+import type { SolicitudComentario } from "./Comentarios/types"
+import type { MotivoSolicitud } from "./Motivo/types"
 
-export type MotivoSolicitud = {
-  id: number
+export type AdolescenteSolicitudInput = AdolescenteInput
+
+export type InstitucionSolicitudInput =
+  | { id_institucion: number; institucion?: never }
+  | { institucion: Exclude<InstitucionInput, { id_institucion: number }>; id_institucion?: never }
+
+export type PersonaValidacionInput = DatosSaludPersona & {
   nombre: string
+  apellido: string
+  dni: string
+  sexo: "M" | "F" | "X"
+  fecha_nacimiento: string
 }
 
-
-export type Archivo = {
-  id: number
-  nombre: string
-  tipo_mime: string
-  contenido: File
+export type LegajoValidacionInput = {
+  id?: number
+  id_insert?: number | null
+  carpeta_id?: number | null
 }
 
-export type ArchivoSimple = {
-  id: number
-  nombre: string
-  tipo_mime: string
+export type FamiliarValidacionInput = {
+  id?: number
+  persona: PersonaValidacionInput
+  id_vinculo: number
+  telefono?: string | null
+  domicilio?: DomicilioInput | null
 }
 
+export type AdolescenteValidacionInput = {
+  id: number
+  persona: PersonaValidacionInput
+  familiares: FamiliarValidacionInput[]
+  legajo?: LegajoValidacionInput | null
+}
+
+export type SolicitudValidacionInput = {
+  descripcion_extra: string
+  adolescentes: AdolescenteValidacionInput[]
+}
+
+export type FamiliarAdmisionInput = Omit<FamiliarValidacionInput, "id"> & {
+  id_adolescente: number
+}
+
+export type AdolescenteAdmisionInput = FamiliarAdmisionInput & {
+  domicilio: DomicilioInput
+  legajo?: LegajoValidacionInput | null
+}
 
 export type SolicitudCreate = {
   adolescentes: AdolescenteInput[]
@@ -30,15 +67,10 @@ export type SolicitudCreate = {
   telefono: string
   descripcion: string
   archivos: File[]
-} & (
-  | { id_institucion: number; institucion?: never }
-  | { institucion: Exclude<InstitucionInput, { id_institucion: number }>; id_institucion?: never }
-)
+} & InstitucionSolicitudInput
 
-
-export type { AdolescenteSolicitudInput, PersonaValidacionInput, LegajoValidacionInput, FamiliarValidacionInput, AdolescenteValidacionInput, SolicitudValidacionInput } from "./contracts"
-export type { RelacionAdolescenteInput } from "@/features/persona"
-export type { ReferenciaInstitucionInput } from "@/features/domicilio"
+export type { RelacionAdolescenteInput } from "@/features/persona/Adolescente/types"
+export type { ReferenciaInstitucionInput } from "@/features/domicilio/Institucion/types"
 
 /**
  * Shared detail returned by the API for pending, validated and rejected
@@ -83,22 +115,12 @@ type SolicitudDetalleBase = {
 
 export type SolicitudCrud = SolicitudDetalleBase & {
   comentarios?: SolicitudComentario[]
-  puede_comentar?: boolean
   validado: false
   rechazado: false
   descripcion_extra?: string | null
   motivo_rechazo?: null
 }
 
-export type SolicitudComentario = {
-  id: number
-  comentario: string
-  fecha_hora_creacion: string
-  fecha_hora_ultmod: string
-  usuario: number
-  usuario_nombre: string
-  puede_editar: boolean
-}
 
 export type Solicitud = SolicitudDetalleBase & {
   validado: true
@@ -106,9 +128,6 @@ export type Solicitud = SolicitudDetalleBase & {
   descripcion_extra: string | null
   motivo_rechazo?: null
   comentarios: SolicitudComentario[]
-  puede_comentar: boolean
-  puede_agregar_personas: boolean
-  puede_agregar_familiares: boolean
 }
 
 export type SolicitudRechazada = SolicitudDetalleBase & {
@@ -117,7 +136,6 @@ export type SolicitudRechazada = SolicitudDetalleBase & {
   descripcion_extra?: string | null
   motivo_rechazo: string
   comentarios: SolicitudComentario[]
-  puede_comentar: boolean
 }
 
 export type SolicitudDetalle =
@@ -144,7 +162,6 @@ export type SolicitudSimple = {
   equipo?: Equipo | null
 }
 
-export type ArchivoPendiente = {
-  id: string
-  file: File
-}
+export type { Archivo, ArchivoSimple, ArchivoPendiente } from "./Archivo/types"
+export type { SolicitudComentario } from "./Comentarios/types"
+export type { MotivoSolicitud } from "./Motivo/types"

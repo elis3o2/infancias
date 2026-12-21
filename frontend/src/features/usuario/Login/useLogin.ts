@@ -15,7 +15,7 @@ export function useLogin() {
         e.preventDefault();
         try {
             const data = await loginUser(username, password);
-            initializeAuth({ ...data, username });
+            initializeAuth(data);
             navigate('/buscar');
         } catch {
             setAlertOpen(true);

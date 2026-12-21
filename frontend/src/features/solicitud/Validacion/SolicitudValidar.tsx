@@ -6,13 +6,12 @@ import type { SolicitudCrud } from "../types"
 import { ArchivoVistaCard } from "../Archivo"
 import { ContactoCard } from "../Contacto"
 import { DescripcionCard } from "../Motivo"
-import { AceptarButtons } from "./AceptarButtons"
-import { DatosSinAsignarSolicitud } from "../Personas"
+import { AceptarButtons } from "./components/AceptarButtons"
 import { RelacionesAdolescentesCard } from "../Personas"
-import { AdolescenteRevisionCard } from "./AdolescenteRevisionCard"
-import { AgregarFamiliarValidacion } from "./AgregarFamiliarValidacion"
-import { HistoriaClinicaCard } from "./HistoriaClinicaCard"
-import { useSolicitudValidacion } from "./useSolicitudValidacion"
+import { AdolescenteRevisionCard } from "./components/Adolescente/AdolescenteRevisionCard"
+import { AgregarFamiliarValidacion } from "./components/Familiar/AgregarFamiliarValidacion"
+import { HistoriaClinicaCard } from "./components/HistoriaClinicaCard"
+import { useSolicitudValidacion } from "./hooks"
 import { EstadoHistoriasClinicas } from "@/features/persona"
 
 export const SolicitudValidar = ({ solicitud }: { solicitud: SolicitudCrud }) => {
@@ -52,7 +51,6 @@ export const SolicitudValidar = ({ solicitud }: { solicitud: SolicitudCrud }) =>
           resultado={ciudadanos?.adolescentes.find((resultado) => resultado.id === adolescente.id) ?? null}
           resultadosFamiliares={ciudadanos?.familiares ?? []} />
       ))}
-      <DatosSinAsignarSolicitud solicitud={solicitud} />
       <AgregarFamiliarValidacion adolescentes={solicitud.adolescentes} onAgregar={validacion.agregarFamiliar} />
       {ciudadanos && <HistoriaClinicaCard respuestas={ciudadanos.hcf}
         altaFamiliar={{ adolescentes: solicitud.adolescentes, revisiones: validacion.revisiones, onAgregar: validacion.agregarFamiliar }}

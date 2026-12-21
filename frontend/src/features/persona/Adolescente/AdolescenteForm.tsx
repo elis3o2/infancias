@@ -1,5 +1,5 @@
 import { FormGrid } from "@/common/components"
-import type { AdolescenteCreate } from "../types"
+import type { AdolescenteCreate } from "./types"
 import type { ReactNode } from "react"
 import type { Setter } from "@/common/types"
 import { DniForm } from "../Formulario"

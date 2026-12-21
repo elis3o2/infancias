@@ -1,4 +1,4 @@
-import type { Persona, PersonaCreate } from "../types"
+import type { Persona, PersonaCreate } from "./types"
 import { ListData } from "@/common/components"
 
 

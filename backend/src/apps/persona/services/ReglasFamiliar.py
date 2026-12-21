@@ -1,15 +1,20 @@
 """Alta declarada, validación y vínculo de un familiar con el adolescente."""
+
 from django.db import transaction
 from django.db.models import Q
 from rest_framework.exceptions import ValidationError
+
 from src.apps.domicilio.services import crear_domicilio
+
 from ..models import Adolescente, Familiar, Persona, Relacion
+from ..types import DatosSerializer, FamiliarValidado
 from .Contacto import actualizar_domicilio, actualizar_telefono
-from .Persona import buscar_persona, _actualizar_salud, _crear_persona_validada
+from .Persona import _crear_persona_validada, buscar_persona
+from .Salud import actualizar_salud
 
 
 @transaction.atomic
-def crear_familiar(datos_familiar: dict, adolescente: Adolescente) -> Familiar:
+def crear_familiar(datos_familiar: DatosSerializer, adolescente: Adolescente) -> Familiar:
     datos_familiar = datos_familiar.copy()
     domicilio_data = datos_familiar.pop("domicilio", None)
 
@@ -22,9 +27,7 @@ def crear_familiar(datos_familiar: dict, adolescente: Adolescente) -> Familiar:
         raise ValidationError({"id_vinculo": "El vínculo debe ser de tipo familiar."})
 
     domicilio_obj = (
-        crear_domicilio(dict(domicilio_data))
-        if domicilio_data is not None
-        else None
+        crear_domicilio(dict(domicilio_data)) if domicilio_data is not None else None
     )
 
     familiar = Familiar.objects.create(
@@ -38,11 +41,20 @@ def crear_familiar(datos_familiar: dict, adolescente: Adolescente) -> Familiar:
 
 
 @transaction.atomic
-def validar_familiar(familiar: Familiar, datos: dict, adolescente: Persona) -> Persona:
-    if familiar.adolescente_id is None or familiar.adolescente.persona_id != adolescente.id:
-        raise ValidationError({"familiares": "El familiar no pertenece al adolescente indicado."})
+def validar_familiar(familiar: Familiar, datos: FamiliarValidado, adolescente: Persona) -> Persona:
+    if (
+        familiar.adolescente_id is None
+        or familiar.adolescente.persona_id != adolescente.id
+    ):
+        raise ValidationError(
+            {"familiares": "El familiar no pertenece al adolescente indicado."}
+        )
     if familiar.solicitud_id != familiar.adolescente.solicitud_id:
-        raise ValidationError({"familiares": "La solicitud del familiar no coincide con la del adolescente."})
+        raise ValidationError(
+            {
+                "familiares": "La solicitud del familiar no coincide con la del adolescente."
+            }
+        )
 
     datos_persona = datos["persona"]
     dni = datos_persona["dni"]
@@ -56,15 +68,20 @@ def validar_familiar(familiar: Familiar, datos: dict, adolescente: Persona) -> P
     if persona is None:
         persona = _crear_persona_validada(datos_persona)
     else:
-        _actualizar_salud(persona, datos_persona)
+        actualizar_salud(persona, datos_persona)
 
     if persona.id == adolescente.id:
-        raise ValidationError({"familiares": "El adolescente no puede ser su propio familiar."})
+        raise ValidationError(
+            {"familiares": "El adolescente no puede ser su propio familiar."}
+        )
     if familiar.persona_id is not None and familiar.persona_id != persona.id:
-        raise ValidationError({"familiares": "El familiar ya tiene otra persona asociada."})
+        raise ValidationError(
+            {"familiares": "El familiar ya tiene otra persona asociada."}
+        )
 
-    if datos.get("domicilio") is not None:
-        familiar.domicilio = crear_domicilio(datos["domicilio"].copy())
+    domicilio = datos.get("domicilio")
+    if domicilio is not None:
+        familiar.domicilio = crear_domicilio(domicilio.copy())
     if "telefono" in datos:
         familiar.telefono = datos["telefono"] or None
 
@@ -85,5 +102,7 @@ def validar_familiar(familiar: Familiar, datos: dict, adolescente: Persona) -> P
         vinculo=vinculo,
     ).exists()
     if not relacion:
-        Relacion.objects.create(persona_1=adolescente, persona_2=persona, vinculo=vinculo)
+        Relacion.objects.create(
+            persona_1=adolescente, persona_2=persona, vinculo=vinculo
+        )
     return persona

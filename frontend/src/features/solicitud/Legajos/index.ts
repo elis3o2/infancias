@@ -1,1 +1,1 @@
-export { LegajosSolicitud } from "./LegajosSolicitud"
+export { LegajosSolicitud } from "./components/LegajosSolicitud"

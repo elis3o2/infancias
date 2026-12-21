@@ -1,9 +1,7 @@
-from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from rest_framework.permissions import BasePermission
 
 from src.permissions import is_admision, is_entrada
-from .constantes import ID_ADMISION, ID_ENTRADA
 
 
 class SolicitudPermission(BasePermission):
@@ -41,34 +39,22 @@ class SolicitudPermission(BasePermission):
         if not usuario or not usuario.is_authenticated:
             return False
 
-        if accion in {"list", "retrieve", "validados"}:
+        if accion in {"list", "retrieve", "validados", "sin_validar", "rechazados"}:
             return True
 
-
+        if solicitud.equipo_id != usuario.equipo_id:
+            return False
+        
         if accion in {"validar", "rechazar"}:
-            if solicitud.validado or solicitud.rechazado:
-                return False
-
-        if accion in {"comentar", "derivar", "editar_comentario", "agregar_adolescente", "agregar_familiar"}:
-            if not solicitud.validado or solicitud.rechazado:
-                return False
-
-        if accion in {"comentar", "derivar", "editar_comentario"}:
-            if not is_admision(usuario):
-                return False
-
-            if accion == "editar_comentario":
-                comentario = get_object_or_404(
-                    solicitud.comentarios, pk=view.kwargs["comentario_id"],
-                )
-                return comentario.usuario_id == usuario.pk
-
-            return True
-
-        if accion in {"validar", "rechazar"}:
-            return is_entrada(usuario)
-
-        if accion in {"agregar_adolescente", "agregar_familiar"}:
-            return is_entrada(usuario) or is_admision(usuario)
-
-        return False
+            return not solicitud.validado and not solicitud.rechazado and is_entrada(usuario)
+        
+        if not solicitud.validado or solicitud.rechazado:
+            return False
+        
+        if accion == "editar_comentario":
+            comentario = get_object_or_404(
+                solicitud.comentarios, pk=view.kwargs["comentario_id"],
+            )
+            return comentario.usuario_id == usuario.pk
+      
+        return True

@@ -1,6 +1,5 @@
 export { datosSinAdolescente } from "./utils"
-export { DatosSinAsignarSolicitud } from "./DatosSinAsignarSolicitud"
 export { familiaresDelAdolescente } from "./utils"
 export { nombreDelAdolescente } from "./utils"
-export { RelacionesAdolescentesCard } from "./RelacionesAdolescentesCard"
-export { SolicitudPersonasDetalle } from "./SolicitudPersonasDetalle"
+export { RelacionesAdolescentesCard } from "./components/RelacionesAdolescentesCard"
+export { SolicitudPersonasDetalle } from "./components/SolicitudPersonasDetalle"

@@ -1,5 +1,5 @@
 import { http } from "@/common/api"
-import type { AuthTokens } from "@/common/session"
+import type { InitializeAuthData } from "@/common/context/types"
 
-export const loginUser = (username: string, password: string): Promise<AuthTokens> =>
+export const loginUser = (username: string, password: string): Promise<InitializeAuthData> =>
 	http.post(`token/`, { username, password }).then(res => res.data);

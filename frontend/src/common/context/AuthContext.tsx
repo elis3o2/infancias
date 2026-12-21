@@ -6,6 +6,9 @@ const defaultContext: AuthContextType = {
     initializeAuth: () => {},
 
     username: null,
+    userId: null,
+    equipoId: null,
+    groups: [],
 
     logout: () => {},
 };
