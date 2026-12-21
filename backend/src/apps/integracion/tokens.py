@@ -6,7 +6,7 @@ from rest_framework.exceptions import NotFound
 SALT_ARCHIVO = "infancias.integracion.archivo.v1"
 
 
-def crear_hash_archivo(archivo):
+def crear_token_archivo(archivo):
     # El identificador firmado permite descargar sin agregar columnas a archivo.
     return signing.dumps(
         {"archivo": archivo.pk, "solicitud": archivo.solicitud_id},
@@ -14,7 +14,7 @@ def crear_hash_archivo(archivo):
     )
 
 
-def leer_hash_archivo(token):
+def leer_token_archivo(token):
     try:
         datos = signing.loads(
             token, salt=SALT_ARCHIVO,

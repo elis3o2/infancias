@@ -3,7 +3,7 @@ from pathlib import PurePosixPath
 
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -11,7 +11,7 @@ from src.apps.solicitud.models import Archivo
 from .authentication import IntegracionAPIKeyAuthentication, TieneAPIKeyIntegracion
 from .serializers import ConsultaIntegracionSerializer
 from .services import consultar_historial_local
-from .tokens import leer_hash_archivo
+from .tokens import leer_token_archivo
 
 
 class IntegracionAPIView(APIView):
@@ -34,8 +34,12 @@ class PersonaIntegracionAPIView(IntegracionAPIView):
 
 
 class ArchivoIntegracionAPIView(IntegracionAPIView):
+    # El permiso de descarga es el hash firmado y vigente, no la clave del servicio.
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
     def get(self, request, hash):
-        datos = leer_hash_archivo(hash)
+        datos = leer_token_archivo(hash)
         archivo = get_object_or_404(Archivo, pk=datos["archivo"], solicitud_id=datos["solicitud"])
         nombre = PurePosixPath(archivo.nombre.replace("\\", "/")).name or "archivo"
         return FileResponse(

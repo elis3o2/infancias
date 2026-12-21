@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from src.apps.persona.models import Persona
 from src.apps.solicitud.models import Solicitud, SolicitudComentario
-from .tokens import crear_hash_archivo
+from .tokens import crear_token_archivo
 
 
 class ConsultaIntegracionSerializer(serializers.Serializer):
@@ -44,7 +44,7 @@ class ArchivoIntegracionSerializer(serializers.Serializer):
         return obj.tipo_mime or "application/octet-stream"
 
     def get_hash(self, obj):
-        return crear_hash_archivo(obj)
+        return crear_token_archivo(obj)
 
 
 class SolicitudIntegracionSerializer(serializers.ModelSerializer):
