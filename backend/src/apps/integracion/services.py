@@ -1,7 +1,7 @@
 from django.db.models import BigIntegerField, Func, Prefetch, Q, Subquery
 from django.db.models.functions import Coalesce
 
-from src.apps.persona.models import Adolescente, Familiar, Persona, Relacion
+from src.apps.persona.models import Adolescente, Persona, Relacion
 from src.apps.solicitud.models import Archivo, Solicitud, SolicitudComentario
 from .serializers import CatalogoSerializer, PersonaBasicaSerializer, SolicitudIntegracionSerializer
 

@@ -1,6 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
-from src.apps.api_externa.models import LimiteRenaper
+# Importación explícita para registrar el modelo en Django y reexportarlo.
+from src.apps.api_externa.models import LimiteRenaper as LimiteRenaper
 
 
 class Equipo(models.Model):

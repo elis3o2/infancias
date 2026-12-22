@@ -1,4 +1,6 @@
 """Creación transaccional de la solicitud y asociaciones del formulario."""
+from pathlib import Path
+
 from django.db import transaction
 from django.utils import timezone
 from django.core.files.uploadedfile import UploadedFile
@@ -7,7 +9,7 @@ from src.apps.persona.models import RelacionAdolescente
 from src.apps.persona.services import crear_adolescente
 from src.apps.domicilio.models import Institucion
 from src.apps.domicilio.services import crear_institucion
-from ..models import Solicitud
+from ..models import Archivo, Solicitud
 from ..constantes import ID_ENTRADA
 from .Notificaciones import programar_confirmacion
 
@@ -65,7 +67,7 @@ def crear_solicitud(datos_solicitud: dict, archivos: list[UploadedFile] | None =
             vinculo=relacion_data["vinculo"],
         )
 
-    for archivo in archivos:
+    for archivo in archivos or []:
         Archivo.objects.create(
             solicitud=solicitud, nombre=Path(archivo.name).name,
             tipo_mime=archivo.content_type, contenido=archivo.read(),

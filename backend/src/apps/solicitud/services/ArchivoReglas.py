@@ -1,10 +1,7 @@
 """Reglas de adjuntos, almacenamiento y visibilidad de archivos."""
 from pathlib import Path
 
-from django.core.files.uploadedfile import UploadedFile
 from rest_framework.exceptions import ValidationError
-
-from ..models import Archivo, Solicitud
 
 
 MAX_ARCHIVOS = 5

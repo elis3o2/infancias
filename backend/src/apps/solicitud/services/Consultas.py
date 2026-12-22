@@ -2,12 +2,9 @@
 
 Los adaptadores no necesitan conocer las relaciones ni las optimizaciones del ORM.
 """
-from django.db.models import Prefetch, QuerySet
-from django.db.models.functions import Coalesce
 
-from src.apps.persona.models import Adolescente, RelacionAdolescente
-from ..models import Solicitud, SolicitudComentario
-from ..permissions import SolicitudPermission
+from src.apps.persona.models import RelacionAdolescente
+from ..models import Solicitud
 
 
 def consultar_solicitudes(persona):
