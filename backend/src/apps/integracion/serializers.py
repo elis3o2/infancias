@@ -37,7 +37,6 @@ class ArchivoIntegracionSerializer(serializers.Serializer):
     nombre = serializers.CharField()
     tipo = serializers.SerializerMethodField()
     tamaño = serializers.IntegerField(source="tamano")
-    code = serializers.IntegerField(source="pk")
     token = serializers.SerializerMethodField()
 
     def get_tipo(self, obj):

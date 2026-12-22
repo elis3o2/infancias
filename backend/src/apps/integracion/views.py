@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 
 from src.apps.solicitud.models import Archivo
 from .authentication import IntegracionAPIKeyAuthentication, TieneAPIKeyIntegracion
+from .permissions import RedInternaIntegracion
 from .serializers import ConsultaIntegracionSerializer
 from .services import consultar_historial_local
 from .tokens import leer_token_archivo
@@ -27,6 +28,8 @@ class IntegracionAPIView(APIView):
 
 
 class PersonaIntegracionAPIView(IntegracionAPIView):
+    permission_classes = [TieneAPIKeyIntegracion, RedInternaIntegracion]
+
     def get(self, request):
         consulta = ConsultaIntegracionSerializer(data=request.query_params)
         consulta.is_valid(raise_exception=True)
@@ -34,12 +37,12 @@ class PersonaIntegracionAPIView(IntegracionAPIView):
 
 
 class ArchivoIntegracionAPIView(IntegracionAPIView):
-    # El permiso de descarga es el hash firmado y vigente, no la clave del servicio.
+    # El permiso de descarga es el token firmado y vigente, no la clave del servicio.
     authentication_classes = []
     permission_classes = [AllowAny]
 
-    def get(self, request, hash):
-        datos = leer_token_archivo(hash)
+    def get(self, request, token):
+        datos = leer_token_archivo(token)
         archivo = get_object_or_404(Archivo, pk=datos["archivo"], solicitud_id=datos["solicitud"])
         nombre = PurePosixPath(archivo.nombre.replace("\\", "/")).name or "archivo"
         return FileResponse(

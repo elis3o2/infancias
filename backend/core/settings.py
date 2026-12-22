@@ -170,3 +170,11 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
 ARCHIVO_TIME = 7200
+
+# Consulta de personas: conexiones directas desde las redes privadas RFC 1918.
+# Se puede restringir a IPs/CIDR concretos separados por comas. Vacío deniega todo.
+INTEGRACION_REDES_PERMITIDAS = config(
+    "INTEGRACION_REDES_PERMITIDAS",
+    default="10.0.0.0/8,172.16.0.0/12,192.168.0.0/16",
+    cast=Csv(),
+)
