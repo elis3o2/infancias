@@ -132,6 +132,7 @@ class Institucion(models.Model):
         Domicilio, models.DO_NOTHING, db_column='id_domicilio')
     tipo = models.ForeignKey(
         TipoInstitucion, models.DO_NOTHING, db_column='id_tipo')
+    catalago = models.BooleanField(default=False)
 
 
     class Meta:

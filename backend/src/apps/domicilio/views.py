@@ -40,7 +40,7 @@ class InstitucionViewSet(viewsets.ModelViewSet):
         qs = super().get_queryset()
 
         # Solo instituciones con domicilio validado
-        qs = qs.filter(domicilio__domicilio_validado__isnull=False)
+        qs = qs.filter(catalago=True)
 
         id_tipo = self.request.query_params.get("id_tipo")
 
